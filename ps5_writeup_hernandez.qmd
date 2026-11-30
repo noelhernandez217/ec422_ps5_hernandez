@@ -4,23 +4,21 @@ format: html
 editor: visual
 ---
 
-## Quarto
+# Part 1 - Setup 
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
+The line I used to install the libraries. This gets used once: 
 ```{r}
-1 + 1
+# install.packages(c("glmnet", "ranger", "xgboost", "pROC", "fredr"))
 ```
 
-You can add options to executable code like this
+Here are all the libraries I need to load. 
 
 ```{r}
-#| echo: false
-2 * 2
+library(tidyverse)
+library(fpp3)
+library(glmnet)
+library(ranger)
+library(xgboost)
+library(fredr)
+library(pROC)
 ```
-
-The `echo: false` option disables the printing of code (only output is displayed).
