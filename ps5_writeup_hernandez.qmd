@@ -431,7 +431,7 @@ elec_fc |> filter(Actual > max(elec$Peak[year(elec$Date) <= 2013]))
 
 For these days, compare the forecasts of the forest and boosting with the regression with temperature squared. Explain what you see using what you learned in class about how trees forecast. Why would this matter to a grid operator?
 
-**Response:** For each day we have the actual total peak GW usage. Comparing this to linear and quadratic, we see that linear under forecasts and quadratic over-forecasts the expected load on the power grid. For forest and boosting, we see under-forecasting as well with boosting being a little closer to the actual daily value. This matters because under-forecasting usage is more more detrimental than over-forecasting it. If you under-forecast, people simply don't have energy to power their homes, etc. The problem with trees is that they average at their leaves. This means trees cant predict anything higher than what they have seen in the provided data. Quadratic has much more flexibility in predicting higher values better compared to linear. 
+**Response:** For each day we have the actual total peak GW usage. Comparing this to linear and quadratic, we see that linear under forecasts and quadratic over-forecasts the expected load on the power grid. For forest and boosting, we see under-forecasting as well with boosting being a little closer to the actual daily value. This matters because under-forecasting usage is more more detrimental than over-forecasting it. If you under-forecast, people simply don't have energy to power their homes, etc. The problem with trees is that they average at their leaves. This means trees cant predict anything higher than what they have seen in the provided data. Quadratic is a function of temperature so is it can predict higher value as the temp rises. 
 
 ## 3.4. Feature Engineering: Yesterday’s Temperature
 
@@ -461,7 +461,11 @@ elec_accuracy(elec_fc2)
 
 How much does the new feature help each model? Which model is now the best overall? What does this tell you about the relative importance of choosing a fancier model vs. building better features?
 
-**Response:**
+**Response:** This new feature has helped by lowering the previous RMSE and MAE down for both these models. We see RMSE drop from 0.3177455 to 0.2719770 (about 14%)	and MAE drop from 0.2174207 to 0.2063415 (about 5%) for our boosting model. Same behavior for RMSE 0.3372035 to 0.3001995 (about 11%) and MAE from 0.2258224 to 0.1909357 (about 15%) for quadratic. 
+
+Across both RMSE and MAE, quadratic performs the best with lower errors. We can see that features matter more here. Boosted Trees is a much fancier model than quadratic. However, a fancy model with features that capture little information will under-perform Less sophisticated models with features that capture as much signal as they can will always do well. 
+
+
 
 
 
