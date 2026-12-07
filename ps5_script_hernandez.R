@@ -297,7 +297,20 @@ for (k in seq_along(refit_dates)) {
 elec_accuracy(elec_fc2)
 
 
+# Part 4 – Forecasting Recessions at Short and Long Horizons
 
+# 4.1. The Data 
+
+# 4.1a.
+
+ids <- c("USREC", "GS10", "TB3MS", "UNRATE")
+rec_raw <- map(ids, \(id) fredr(series_id = id) |>
+                 select(date, value) |>
+                 rename(!!id := value)) |>
+  reduce(inner_join, by = "date")
+write_csv(rec_raw, "data/recession_data.csv")
+
+rec_raw <- read_csv("data/recession_data.csv", show_col_types = FALSE)
 
 
 
