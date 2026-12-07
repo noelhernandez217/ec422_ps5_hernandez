@@ -418,7 +418,7 @@ elec_accuracy(elec_fc)
 
 Report the forecast evaluation results in a table. Rank the models. How do the results compare with what we found for total daily demand in class?
 
-**Response:**
+**Response:** We see that boosting has the lowest RMSE of 0.3177455 and MAE of 0.2174207. Quadratic is close behind and this shows similar results to what we got in class in terms of RMSE ranking. 
 
 ### 3.3b. 
 
