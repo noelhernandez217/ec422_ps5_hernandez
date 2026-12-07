@@ -431,7 +431,9 @@ elec_fc |> filter(Actual > max(elec$Peak[year(elec$Date) <= 2013]))
 
 For these days, compare the forecasts of the forest and boosting with the regression with temperature squared. Explain what you see using what you learned in class about how trees forecast. Why would this matter to a grid operator?
 
-**Response:**
+**Response:** For each day we have the actual total peak GW usage. Comparing this to linear and quadratic, we see that linear under forecasts and quadratic over-forecasts the expected load on the power grid. For forest and boosting, we see under-forecasting as well with boosting being a little closer to the actual daily value. This matters because under-forecasting usage is more more detrimental than over-forecasting it. If you under-forecast, people simply don't have energy to power their homes, etc. The problem with trees is that they average at their leaves. This means trees cant predict anything higher than what they have seen in the provided data. Quadratic has much more flexibility in predicting higher values better compared to linear. 
+
+
 
 
 
