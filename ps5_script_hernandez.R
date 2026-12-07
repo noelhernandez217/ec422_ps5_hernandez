@@ -93,5 +93,52 @@ betas <- kept
 betas |> mutate(abs_beta = abs(kept$beta)) |> arrange(desc(abs_beta))
 betas
 
+# 2.4. The Horse Race
+
+# Same template as in class. Only difference is that were adding in AR model
+origins <- which(fm_u$date >= as.Date("1989-12-01"))
+own <- X[, "UNRATE"]           # this month's change in unemployment, for the AR(1)
+
+e_ar <- e_ridge <- e_lasso <- n_kept <- numeric(length(origins))
+for (j in seq_along(origins)) {
+  T <- origins[j]
+  tr <- 1:(T - 1)               # rows in this training sample
+  # the ar model here
+  e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+  # ridge and lasso models are here, alpha = 0 (ridge) and alpha = 1 (lasso)
+  f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+  f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+  e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam_ridge)
+  e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam_lasso)
+  n_kept[j] <- sum(coef(f_l, s = lam_lasso)[-1] != 0)
+}
+
+unrate_results <- tibble(
+  Model = c("AR(1)", "Ridge", "Lasso"),
+  RMSE = sqrt(c(mean(e_ar^2), mean(e_ridge^2), mean(e_lasso^2))),
+  MAE = c(mean(abs(e_ar)), mean(abs(e_ridge)), mean(abs(e_lasso))))
+unrate_results
+
+# 2.4a.
+
+total_fc_per_model <- length(origins)
+total_fc_sum <- total_fc_per_model * 3 # three models
+glue("Total forecasts across all three models: {total_fc_sum}")
+glue("Each model does this many forecasts: {total_fc_per_model}")
+
+rmse_best <- 100 * (0.1524991 - 0.1357643) / 0.1524991
+glue("lasso % decrease compared to AR(1): {rmse_best}")
+
+# 2.4b.
+
+forecast::dm.test(e_ar, e_lasso, h = 1, power = 2)
+
+
+
+
+
+
+
+
 
 

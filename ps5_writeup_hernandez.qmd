@@ -23,6 +23,7 @@ library(xgboost)
 library(fredr)
 library(pROC)
 library(glue) # I just like printing stuff out with this
+library(ggplot2)
 ```
 
 # Part 2 – Penalized Regression: Forecasting Unemployment with 121 Predictors
@@ -152,4 +153,107 @@ betas <- kept
 betas |> mutate(abs_beta = abs(kept$beta)) |> arrange(desc(abs_beta))
 betas
 ```
+
+## 2.4. The Horse Race
+
+Now run an expanding-window TS-CV with \(h = 1\):
+- test sample from January 1990 to December 2019
+- training sample (1960–1979) 
+- validation sample (1980–1989), for a total sample of 1960–1989. 
+
+The comparison models: 
+
+- An AR(1) regression for the change in unemployment. This is equivalently stated as an 
+ARIMA(1,1,0) for the levels of the unemployment rate.
+
+- Ridge regression with \(\lambda\) fixed at the value chosen in 2.2.
+
+- Lasso regression with \(\lambda\) fixed at the value chosen in 2.2.
+
+```{r}
+# Same template as in class. Only difference is that were adding in AR model
+origins <- which(fm_u$date >= as.Date("1989-12-01"))
+own <- X[, "UNRATE"]           # this month's change in unemployment, for the AR(1)
+
+e_ar <- e_ridge <- e_lasso <- n_kept <- numeric(length(origins))
+for (j in seq_along(origins)) {
+  T <- origins[j]
+  tr <- 1:(T - 1)               # rows in this training sample
+  # the ar model here
+  e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+  # ridge and lasso models are here, alpha = 0 (ridge) and alpha = 1 (lasso)
+  f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+  f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+  e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam_ridge)
+  e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam_lasso)
+  n_kept[j] <- sum(coef(f_l, s = lam_lasso)[-1] != 0)
+}
+
+unrate_results <- tibble(
+  Model = c("AR(1)", "Ridge", "Lasso"),
+  RMSE = sqrt(c(mean(e_ar^2), mean(e_ridge^2), mean(e_lasso^2))),
+  MAE = c(mean(abs(e_ar)), mean(abs(e_ridge)), mean(abs(e_lasso))))
+unrate_results
+```
+
+### 2.4a.
+
+How many forecasts are in this horse race? Report the forecast evaluation results in a table. Which model forecasts best? By what percentage does it reduce the RMSE relative to the AR(1)?
+
+```{r}
+total_fc_per_model <- length(origins)
+total_fc_sum <- total_fc_per_model * 3 # three models
+glue("Total forecasts across all three models: {total_fc_sum}")
+glue("Each model does this many forecasts: {total_fc_per_model}")
+
+rmse_best <- 100 * (0.1524991 - 0.1357643) / 0.1524991
+glue("lasso % decrease compared to AR(1): {rmse_best}")
+```
+
+**Response:**
+
+A total of 1080 forecasts across all three models. Each model does 360 forecasts. Lasso has the lowest RMSE of 0.1357643 and MAE 0.1071958 compared to Ridge with an RMSE of 0.1444189 and MAE of 0.1107386. AR(1) which is our benchmark model also gets beat with its RMSE of 0.1524991 and MAE of 0.1159152. we see about an 11% reduction from AR(1) to Lasso. 
+
+### 2.4b.
+
+Test whether the AR(1) and the lasso are equally accurate with a Diebold–Mariano test with squared error loss:
+
+```{r}
+forecast::dm.test(e_ar, e_lasso, h = 1, power = 2)
+```
+
+What do you conclude?
+
+**Response:** Comparing e_ar to e_lasso. We get a positive value which is in favor of e_lasso. We get a very small p-value of 0.0001697. The null hypothesis is that the models have equal forecast accuracy. This is significant at both the 5% and 1% level which means there is a statistically significant difference betwen AR(1) and lasso. 
+
+### 2.4c. 
+
+Plot n_kept over time (use the dates fm_u$date[origins]). Does the lasso keep about the same number of series in every training sample? What does this tell you about how stable the lasso’s choice of predictors is?
+
+```{r}
+
+# making sure I can put them in teh same table!
+length(n_kept)
+length(fm_u$date[origins])
+
+n_kept_table <- tibble(
+  date = fm_u$date[origins],
+  n_kept = n_kept
+)
+
+ggplot(n_kept_table, aes(x = date, y = n_kept)) +
+  geom_line() +
+  labs(x = "Forecast origin", y = "Number of predictors kept by lasso")
+```
+
+**Response:**
+
+
+
+
+
+
+
+
+
 
