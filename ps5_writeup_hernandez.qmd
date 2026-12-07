@@ -559,6 +559,17 @@ score(rec_fc_3)
 score(rec_fc_12)
 ```
 
+### 4.3a.  
+
+Report results for each horizon in tables. Which predictor works best at \(h = 3\) and which at \(h = 12\)? Does either one beat the benchmark’s Brier score at both horizons? Give an economic explanation for why the best predictor changes with the horizon.
+
+**Response:**
+
+### 4.3b.
+
+How does the random forest compare to the logit models? Why might a flexible machine learning model have trouble here? (Hint: count the number of recessions in the sample.)
+
+**Response:** 
 
 
 
