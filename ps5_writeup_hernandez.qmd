@@ -231,7 +231,6 @@ What do you conclude?
 Plot n_kept over time (use the dates fm_u$date[origins]). Does the lasso keep about the same number of series in every training sample? What does this tell you about how stable the lasso’s choice of predictors is?
 
 ```{r}
-
 # making sure I can put them in teh same table!
 length(n_kept)
 length(fm_u$date[origins])
@@ -246,7 +245,139 @@ ggplot(n_kept_table, aes(x = date, y = n_kept)) +
   labs(x = "Forecast origin", y = "Number of predictors kept by lasso")
 ```
 
+**Response:** Lasso does not keep the same number of parameters in every training sample. It fluctuates a lot through time. We see a lot of rises and dips in the total parameters used by lasso. 
+
+## 2.5. Sparse vs. Dense: Housing Starts
+ 
+We discussed in class that the lasso works best when only a few predictors matter (a sparse problem), while ridge regression works best when many predictors each matter a little (a dense problem).
+
+The function below can be used to repeat Parts 2.2 and 2.4 for any variable that you choose from FRED-MD. Specifically, give the function penalized_race() the name of any FRED-MD series in quotes, e.g. penalized_race("HOUST"), and it will report the forecast evaluation results for an AR(1), ridge regression, and lasso regression.
+
+
+```{r}
+penalized_race <- function(target) {
+  d <- fm |> mutate(y_next = lead(.data[[target]])) |> filter(!is.na(y_next))
+  X <- d |> select(-date, -y_next) |> as.matrix()
+  y <- d$y_next
+  own <- X[, target]
+  train <- d$date < as.Date("1979-12-01")
+  val   <- d$date >= as.Date("1979-12-01") & d$date < as.Date("1989-12-01")
+  lam <- c(ridge = 0, lasso = 1) |>            # choose lambda on the validation sample
+    map_dbl(function(a) {
+      f <- glmnet(X[train, ], y[train], alpha = a, lambda = grid)
+      grid[which.min(colMeans((y[val] - predict(f, X[val, ]))^2))]
+    })
+  origins <- which(d$date >= as.Date("1989-12-01"))
+  e_ar <- e_ridge <- e_lasso <- numeric(length(origins))
+  for (j in seq_along(origins)) {
+    T <- origins[j]
+    tr <- 1:(T - 1)
+    e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+    f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+    f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+    e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam["ridge"])
+    e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam["lasso"])
+  }
+  
+tibble(target,
+         RMSE_AR = sqrt(mean(e_ar^2)),
+         RMSE_ridge = sqrt(mean(e_ridge^2)),
+         RMSE_lasso = sqrt(mean(e_lasso^2)))
+}
+
+penalized_race("UNRATE")    # should match your results in 2.4
+penalized_race("HOUST")
+```
+HOUST is U.S. housing starts. Its transformation code is 4, so it enters FRED-MD as the log level of housing starts, not a growth rate. Housing starts in logs are very persistent, meaning this month’s value is by far the best single predictor of next month’s.
+
+How do ridge and the lasso compare for housing starts? Using the ideas of sparse and dense problems, explain why ridge does so much worse here than it did for unemployment. (Hint: think about what ridge does to the parameter on this month’s value of housing starts, and what the lasso and AR(1) can do instead.)
+
+**Response:** RMSE of lasso has an RMSE of 0.07606571	compared to ridge with an RMSe of 0.1019307. Interestingly enough, RMSE_AR also does well and is very close to lasso's score with an RMSE of 0.07652832. 
+
+I think ridge performs worse because ridge will try to keep all parameters and it will punish parameters that are much larger than zero. Ridge is used better in dense contexts where all the parameters matter a little. Ridge's penalty is on squared coefficients, so these parameters really get shrunk towards zero very aggressively. Lasso will simply zero out irrelevant parameters and those that stand out don't get punished as heavily since it uses absolute value. This allows it to keep the coefficient large and it thrives in a sparse world since its good at getting rid of irrelevant information. 
+
+# Part 3 – Trees, Forests, and Boosting: Peak Electricity Demand
+
+## 3.1. The Data
+
+### 3.1a. 
+
+The vic_elec data are half-hourly and come with fpp3. Build a daily dataset with the peak half-hourly demand (in gigawatts, GW), the day’s maximum temperature, and the other features we used in class. We also add one new feature, yesterday’s maximum temperature, which we will use in 3.4. We treat each day’s maximum temperature as known when we forecast, i.e., we assume a good weather forecast.
+
+```{r}
+elec <- vic_elec |>
+  index_by(Date = as_date(Time)) |>
+  summarise(Peak = max(Demand) / 1e3,          # peak half-hourly demand (GW)
+            Temp = max(Temperature),           # daily max temperature (C)
+            Holiday = any(Holiday)) |>
+  mutate(Day = wday(Date, label = TRUE),       # day of the week
+         Lag1 = lag(Peak, 1),                  # yesterday's peak
+         Lag7 = lag(Peak, 7),                  # peak one week ago
+         TempLag1 = lag(Temp, 1)) |>           # yesterday's max temperature
+  filter(!is.na(Lag7)) |>
+  as_tibble()
+```
+
+### 3.1b.
+
+Make a scatter plot of Peak against Temp, with a title and axis labels. Describe the relationship. Why is it shaped this way?
+
+```{r}
+
+elec |>
+  mutate(Weekend = Day %in% c("Sat", "Sun")) |>
+  ggplot(aes(x = Temp, y = Peak, color = Weekend)) +
+  geom_point(alpha = 0.5) +
+  labs(title = "Daily Peak Electricity Demand vs Daily Max Temperature, Victoria",
+       x = "Daily Max Temperature (°C)",
+       y = "Peak Half-Hourly Demand (GW)",
+       color = "Weekend")
+```
+
+**Response:** 
+
+We see a nonlinear relationship that resembles this 'u' shape. If temperatures are low, we see increase demand for heating and if temperature are high we also see an increase in demand for cooling. Usage of heaters and AC drive the GW demand higher. Between both extremes, we see less usage. These are more comfortable temperatures that don't require a lot of AC or heating. 
+
+## 3.2. Tune Boosting on a Validation Sample
+ 
+In 3.3 we will use boosting as one of our candidate models. In this section, we will tune the parameters of the boosting model, which include the tree depth, learning rate, and number of trees. We will choose the tuning parameters by training on 2012 data and validating on 2013 data, using a small grid for the three tuning parameters.
+
+```{r}
+features <- c("Day", "Holiday", "Temp", "Lag1", "Lag7")
+
+fit_xgb <- function(d, depth, eta, rounds) {
+  xgboost(x = d[features], y = d$Peak, nrounds = rounds, max_depth = depth,
+          learning_rate = eta, nthreads = 1, seed = 422)
+}
+
+tr <- filter(elec, year(Date) == 2012)
+va <- filter(elec, year(Date) == 2013)
+
+xgb_grid <- expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500))
+xgb_grid$val_rmse <- NA
+for (i in 1:nrow(xgb_grid)) {
+  m <- fit_xgb(tr, xgb_grid$depth[i], xgb_grid$eta[i], xgb_grid$rounds[i])
+  xgb_grid$val_rmse[i] <- sqrt(mean((va$Peak - predict(m, va[features]))^2))
+}
+xgb_grid <- arrange(xgb_grid, val_rmse)
+xgb_grid
+best <- xgb_grid[1, ]
+```
+
+How many combinations of tuning parameters does the code given above try? Which combination is chosen? Do deeper trees do better or worse than shallow ones?
+
 **Response:**
+
+So we see the depths 2, 4, and 6 tested. The tree depth yielding the lowest RMSE is the tree with a depth of 2. Shallower trees seem to perform better than deeper trees in this case. The total combinations tried are in expand grids: expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500)). So 3 x 2 x 2 = 12 so there are 12 model combinations that are tested. 
+
+
+
+
+
+
+
+
+
 
 
 
