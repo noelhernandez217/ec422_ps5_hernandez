@@ -601,6 +601,7 @@ Does the forecast give warning before each recession begins or does it mostly ri
 
 **Response:**
 
+This rises once the recession is underway. There are no clear warnings prior and it shows low probabilities. This fits what the predictor is, so unemployment rises because were in a recession. For a policymaker, I would say this is much too late to prevent a recession. This could be more useful for responding in some way. 
 
 ### 4.4b. 
 
@@ -621,6 +622,8 @@ rec_fc_3 |>
 Are the forecasts well calibrated? In which groups are the forecasts too high, and in which are they too low?
 
 **Response:**
+
+I would say the calibrations are mixed. For example, in bin (0, 0.1) we see an average forecast of 0.06919541 (6.9%) but its share recession is 0.003921569 (0.04%). So in months where we predicted a 7% chance of a recession, only 0.04% of those months actually had a recession. We se some good performance in bin (0.1,0.2) where our average forecast is 0.13407691 (13%) and our share recession is 0.117924528 (11%). In months where we predicted about a 13% chance of recession, about 12% of those months actually had one.Some of these forecasts are well calibrated and others are not. 
 
 ### 4.4c. 
 
