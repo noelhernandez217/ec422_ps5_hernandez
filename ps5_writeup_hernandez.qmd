@@ -3,6 +3,7 @@ title: "ps5_writeup_hernandez"
 format: html
 editor: visual
 ---
+**repo:** <https://github.com/noelhernandez217/ec422_ps5_hernandez.git> 
 
 # Part 1 - Setup
 
@@ -461,9 +462,9 @@ elec_accuracy(elec_fc2)
 
 How much does the new feature help each model? Which model is now the best overall? What does this tell you about the relative importance of choosing a fancier model vs. building better features?
 
-**Response:** This new feature has helped by lowering the previous RMSE and MAE down for both these models. We see RMSE drop from 0.3177455 to 0.2719770 (about 14%)	and MAE drop from 0.2174207 to 0.2063415 (about 5%) for our boosting model. Same behavior for RMSE 0.3372035 to 0.3001995 (about 11%) and MAE from 0.2258224 to 0.1909357 (about 15%) for quadratic. 
+**Response:** This new feature has helped by lowering the previous RMSE and MAE down for both these models. We see RMSE drop from 0.3177455 to 0.3001995 (about 5.5%) and MAE drop from 0.2174207 to 0.2063415 (about 5%) for our boosting model. Same behavior for RMSE 0.3372035 to 0.2719770 (about 19%) and MAE from 0.2258224 to 0.1909357 (about 15%) for quadratic.
 
-Across both RMSE and MAE, quadratic performs the best with lower errors. We can see that features matter more here. Boosted Trees is a much fancier model than quadratic. However, a fancy model with features that capture little information will under-perform Less sophisticated models with features that capture as much signal as they can will always do well. 
+Across both RMSE and MAE, quadratic performs the best with lower errors. We can see that features matter more here. Boosted Trees is a much fancier model than quadratic. However, a fancy model with features that capture little information will under-perform. Less sophisticated models with features that capture as much signal as they can will always do well. Before the new feature boosting beat the quadratic, and after it the quadratic wins, so one feature reversed the ranking.
 
 
 # Part 4 – Forecasting Recessions at Short and Long Horizons
@@ -572,7 +573,7 @@ The model that incorporates both unemployment and the term (logit_both) does bet
 
 How does the random forest compare to the logit models? Why might a flexible machine learning model have trouble here? (Hint: count the number of recessions in the sample.)
 
-**Response:** Forest does better than the term model at h = 3 but is beat for the unemployment/term model and just the unemployment. At h = 12, its on par with logit_unemp (slightly worse). There are a total of ten recessions across the data set. This is a problem for trees because they need a lot of data for the sample splits. With so few events, it will overfit. Another reason could be that the recessions are very different. Logit model assumes a much simpler relationships. 
+**Response:** Forest does better than the term model at h = 3 but is beat for the unemployment/term model and just the unemployment. Forest is worse than the benchmark model on its Briar scores at both horizons. At h = 12, its on par with logit_unemp (slightly worse). There are a total of ten recessions across the data set. This is a problem for trees because they need a lot of data for the sample splits. With so few events, it will overfit. Another reason could be that the recessions are very different. Logit model assumes a much simpler relationships. 
 
 ```{r}
 rec_sample <- rec_raw |>
@@ -623,7 +624,7 @@ Are the forecasts well calibrated? In which groups are the forecasts too high, a
 
 **Response:**
 
-I would say the calibrations are mixed. For example, in bin (0, 0.1) we see an average forecast of 0.06919541 (6.9%) but its share recession is 0.003921569 (0.04%). So in months where we predicted a 7% chance of a recession, only 0.04% of those months actually had a recession. We se some good performance in bin (0.1,0.2) where our average forecast is 0.13407691 (13%) and our share recession is 0.117924528 (11%). In months where we predicted about a 13% chance of recession, about 12% of those months actually had one.Some of these forecasts are well calibrated and others are not. 
+I would say the calibrations are mixed. For example, in bin (0, 0.1) we see an average forecast of 0.06919541 (6.9%) but its share recession is 0.003921569 (0.4%). So in months where we predicted a 7% chance of a recession, only 0.4% of those months actually had a recession. We se some good performance in bin (0.1,0.2) where our average forecast is 0.13407691 (13%) and our share recession is 0.117924528 (11%). In months where we predicted about a 13% chance of recession, about 12% of those months actually had one.Some of these forecasts are well calibrated and others are not. 
 
 ### 4.4c. 
 
