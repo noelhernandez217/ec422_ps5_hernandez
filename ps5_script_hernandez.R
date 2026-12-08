@@ -391,8 +391,11 @@ rec_fc_3 |>
             avg_forecast = mean(logit_unemp),
             share_recession = mean(y))
 
+# 4.4c. 
 
-
+rec_fc_3 |>
+  summarise(TPR = mean(logit_unemp[y == 1] > 0.25),
+            FPR = mean(logit_unemp[y == 0] > 0.25))
 
 
 

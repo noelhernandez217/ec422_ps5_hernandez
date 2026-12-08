@@ -637,7 +637,7 @@ rec_fc_3 |>
 
 Explain in words what each number means for the manufacturer. If a missed recession is much more costly for the manufacturer than a false alarm, should it raise or lower the 25% threshold? Why?
 
-**Response:**
+**Response:** TPR or the "True positive rate" represents the percentage of the time a recession actually happens and we said there would be one (forecast of 25% or higher). Here it's 0.49, so we catch about 49% of recession months. FPR or "False positive rate" represents the percentage of the time there is no recession and we said there would be one. Here it's 0.058, so we give a false alarm in about 6% of non-recession months. If a missed recession is much more costly, it means a false negative is more detrimental, where we think a recession won't happen and it does. We should lower our threshold if it's worse to be in a false negative case, because a lower threshold raises our TPR and catches more recessions, at the cost of a higher FPR (more false alarms).
 
 
 
