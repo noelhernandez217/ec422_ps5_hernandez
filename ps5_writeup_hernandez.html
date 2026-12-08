@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>ps5_writeup_hernandez</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="ps5_writeup_hernandez_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ps5_writeup_hernandez_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ps5_writeup_hernandez_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ps5_writeup_hernandez_files/libs/quarto-html/popper.min.js"></script>
+<script src="ps5_writeup_hernandez_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ps5_writeup_hernandez_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ps5_writeup_hernandez_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ps5_writeup_hernandez_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ps5_writeup_hernandez_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ps5_writeup_hernandez_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ps5_writeup_hernandez_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ps5_writeup_hernandez</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>repo:</strong> <a href="https://github.com/noelhernandez217/ec422_ps5_hernandez.git" class="uri">https://github.com/noelhernandez217/ec422_ps5_hernandez.git</a></p>
+<section id="part-1---setup" class="level1">
+<h1>Part 1 - Setup</h1>
+<p>The line I used to install the libraries. This gets used once:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("glmnet", "ranger", "xgboost", "pROC", "fredr"))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here are all the libraries I need to load.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fpp3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching packages ──────────────────────────────────────────── fpp3 1.0.3 ──
+✔ tsibble     1.2.0     ✔ feasts      0.5.0
+✔ tsibbledata 0.4.1     ✔ fable       0.5.0
+✔ ggtime      1.0.0     
+── Conflicts ───────────────────────────────────────────────── fpp3_conflicts ──
+✖ lubridate::date()    masks base::date()
+✖ dplyr::filter()      masks stats::filter()
+✖ tsibble::intersect() masks base::intersect()
+✖ tsibble::interval()  masks lubridate::interval()
+✖ dplyr::lag()         masks stats::lag()
+✖ tsibble::setdiff()   masks base::setdiff()
+✖ tsibble::union()     masks base::union()</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: Matrix
+
+Attaching package: 'Matrix'
+
+The following objects are masked from 'package:tidyr':
+
+    expand, pack, unpack
+
+Loaded glmnet 5.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ranger)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(xgboost)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fredr)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type 'citation("pROC")' for a citation.
+
+Attaching package: 'pROC'
+
+The following objects are masked from 'package:stats':
+
+    cov, smooth, var</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glue) <span class="co"># I just like printing stuff out with this</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="part-2-penalized-regression-forecasting-unemployment-with-121-predictors" class="level1">
+<h1>Part 2 – Penalized Regression: Forecasting Unemployment with 121 Predictors</h1>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">2.1. The Data</h2>
+<section id="a." class="level3">
+<h3 class="anchored" data-anchor-id="a.">2.1a.</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fm <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/fredmd_transformed.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(fm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 718 122</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fm_u <span class="ot">&lt;-</span> fm <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">y_next =</span> <span class="fu">lead</span>(UNRATE)) <span class="sc">|&gt;</span>     <span class="co"># next month's change in the unemployment rate</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(y_next))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> fm_u <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>date, <span class="sc">-</span>y_next) <span class="sc">|&gt;</span> <span class="fu">as.matrix</span>()   <span class="co"># predictors: all series this month</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>y_next     <span class="co"># target: next month's change</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co"># this is the shifted historical observations (lead() does the shift)</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>)                                     <span class="co"># 1960-1979</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>val   <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>) <span class="sc">&amp;</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>) <span class="co"># 1980-1989</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>X_train <span class="ot">&lt;-</span> X[train, ]</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>y_train <span class="ot">&lt;-</span> y[train]</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>X_val   <span class="ot">&lt;-</span> X[val, ]</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>y_val   <span class="ot">&lt;-</span> y[val]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>I wanted to inspect what was in y_train and y_val more closely.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>y[<span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] -0.2 -0.1  0.3  0.1  0.1 -0.1  0.6  0.0  0.5  0.0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>y_train[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>] <span class="co"># y_train contains the shifted y_values</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] -0.2 -0.1  0.3  0.1  0.1 -0.1  0.6  0.0  0.5  0.0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>y_val[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>] </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1]  0.3  0.0  0.0  0.6  0.6  0.1  0.2 -0.1 -0.2  0.0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 237</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(y_val)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 120</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 237 months in training and 120 months in validation</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="b." class="level3">
+<h3 class="anchored" data-anchor-id="b.">2.1b.</h3>
+<p>Compute the mean of the target variable (next month’s change in the unemployment rate) over the training sample and over the validation sample. (Hint: use y_train, y_val, and the function mean().) Are the means close to zero? What do these means tell you about the level of the unemployment rate over each sample?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>training_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(y_train)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>validation_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(y_val)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Training mean: {training_mean}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Training mean: 0.00253164556962024</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Validation mean: {validation_mean}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validation mean: -0.00500000000000005</code></pre>
+</div>
+</div>
+<p><strong>Response:</strong></p>
+<p>Both means are very close to zero. The training mean is positive for the training sample at 0.00253 and validation mean is negative at -0.005. So 237 x 0.00253 is 0.59961. So the training data had unemployment rise by about 0.6 percentage points. For a validation period of 120 months, 120 x -0.005 is -0.6. So validation saw unemployment fall by 0.6 percentage points. So we end up back where we started with an increase in unemployment and then a fall in unemployment over a shorter period. The mean wont tell us how high or low unemployment was during each period since the monthly average is changing and the increases and decreases will cancel each other out.</p>
+</section>
+</section>
+<section id="choose-on-a-validation-sample" class="level2">
+<h2 class="anchored" data-anchor-id="choose-on-a-validation-sample">2.2. Choose () on a Validation Sample</h2>
+<p>Estimate the lasso (alpha = 1) and ridge regression (alpha = 0) on the training sample (1960–1979) for a grid of 60 values of (). Then compute the RMSE of forecasts on the validation sample (1980–1989) for each ().</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="dv">2</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="at">length.out =</span> <span class="dv">60</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X_train, y_train, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X_train, y_train, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">method =</span> <span class="st">"Lasso"</span>, <span class="at">lambda =</span> grid,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">rmse =</span> <span class="fu">sqrt</span>(<span class="fu">colMeans</span>((y_val <span class="sc">-</span> <span class="fu">predict</span>(fit_lasso, X_val))<span class="sc">^</span><span class="dv">2</span>))),</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">method =</span> <span class="st">"Ridge"</span>, <span class="at">lambda =</span> grid,</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">rmse =</span> <span class="fu">sqrt</span>(<span class="fu">colMeans</span>((y_val <span class="sc">-</span> <span class="fu">predict</span>(fit_ridge, X_val))<span class="sc">^</span><span class="dv">2</span>))))</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(validation, <span class="fu">aes</span>(lambda, rmse, <span class="at">color =</span> method)) <span class="sc">+</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Validation RMSE, 1980-1989"</span>,</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"lambda (log scale)"</span>, <span class="at">y =</span> <span class="st">"RMSE"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_hernandez_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>lam_lasso <span class="ot">&lt;-</span> grid[<span class="fu">which.min</span>(validation<span class="sc">$</span>rmse[validation<span class="sc">$</span>method <span class="sc">==</span> <span class="st">"Lasso"</span>])]</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>lam_ridge <span class="ot">&lt;-</span> grid[<span class="fu">which.min</span>(validation<span class="sc">$</span>rmse[validation<span class="sc">$</span>method <span class="sc">==</span> <span class="st">"Ridge"</span>])]</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># c(lasso = lam_lasso, ridge = lam_ridge) </span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">#commenting this out so I can see the graph! </span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the values are here in the comments: </span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co"># lasso      ridge </span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="co">#0.01263848 0.28683168 </span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Which value of () is chosen for each method? Using the plot produced by the code above, explain what happens to the validation RMSE when () is very large and when it is very small. Why does each end of the plot forecast poorly?</p>
+<p><strong>Response:</strong></p>
+<p>For lasso, we get a lambda of 0.01263848 and for ridge we get a lambda of 0.28683168. For lasso, smaller values of lambda have lower RSME and as it increases, it eventually hits a plateau where bigger values just yield the same constant RMSE. For ridge, smaller values of lambda and bigger values gradually increase but it looks like it also hits a plateau at the same spot as lasso.</p>
+<p>The reason each end of the plot forecasts poorly is because of the extremes. If we make lambda very small, we essentially have OLS so we have a lot estimation error as a result since we overfit on training data. If we make lambda too big, we lose parameters that might be capture signal so we get approximation error from that.</p>
+</section>
+<section id="which-variables-does-the-lasso-select" class="level2">
+<h2 class="anchored" data-anchor-id="which-variables-does-the-lasso-select">2.3. Which Variables Does the Lasso Select?</h2>
+<p>First, estimate the lasso on the training plus validation samples together (1960–1989) at the value of () you chose in 2.2. Next, list the predictors it keeps:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>first <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">glmnet</span>(X[first, ], y[first], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid), <span class="at">s =</span> lam_lasso)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>kept <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">series =</span> <span class="fu">rownames</span>(b), <span class="at">beta =</span> b[, <span class="dv">1</span>]) <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(series <span class="sc">!=</span> <span class="st">"(Intercept)"</span>, beta <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(<span class="fu">abs</span>(beta)))</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>kept</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 19 × 2
+   series               beta
+   &lt;chr&gt;               &lt;dbl&gt;
+ 1 USTPU           -0.0961  
+ 2 NDMANEMP        -0.0490  
+ 3 IPMAT           -0.0276  
+ 4 HOUSTW          -0.0235  
+ 5 CUSR0000SAS      0.0223  
+ 6 DPCERA3M086SBEA -0.0136  
+ 7 MANEMP          -0.0103  
+ 8 BUSINVx          0.00857 
+ 9 PERMITS         -0.00746 
+10 UEMPLT5         -0.00686 
+11 CPIULFSL         0.00544 
+12 T10YFFM         -0.00529 
+13 TB3SMFFM        -0.00433 
+14 CUSR0000SAD     -0.00354 
+15 CES2000000008   -0.00335 
+16 CLAIMSx          0.00105 
+17 USWTRADE        -0.000765
+18 DTCTHFNM         0.000576
+19 HWI             -0.000361</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 19</code></pre>
+</div>
+</div>
+<p>How many of the 121 series does the lasso keep? Look up the names and transformations of the five series with the largest parameters (in absolute value) in FRED-MD_updated_appendix.pdf. This document is available in the Problem Set 5 assignment on Canvas. Do the signs of the parameters make sense for these predictors of next month’s change in unemployment? Is UNRATE itself among them?</p>
+<p><strong>Response:</strong> Lasso keeps 19 of the 121 series</p>
+<p>The top 5 largest values kept are All Employees: Trade, Transportation &amp; Utilities (USTPU) which is monthly growth rate, All Employees: Nondurable goods (NDMANEMP) which is monthly growth rate, IP: Materials (IPMAT) which is monthly growth rate, Housing Starts, West (HOUSTW) which is log level and CPI : Services (CUSR0000SAS) change in inflation rate. Four of these five are negative with the only positive slope coefficient being for CPI : SERVICES (CPI services is +).</p>
+<p>USTPU and NDMANEMP track employment across the sectors. As these sectors grow, more people get employed. Lots of these are related to each other where a high IPMAT (which measures production) means more houses get started (HOUSWT). If more houses are getting started, that sector of construction and all adjacent industries see more action resulting in more employment which lowers unemployment. CPI is the only positive one. This shows that inflation has a positive association with unemployment which makes sense. Inflation hurts the consumer and raises the cost of goods. Less people buy things and firms cut jobs to compensate. UNRATE is not among the series that lasso keeps.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># colnames(fm)</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Total full column names: {length(colnames(fm))-1}"</span>) <span class="co"># subtracting -1 for date column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Total full column names: 121</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Total columns kept in the model: {nrow(kept)}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Total columns kept in the model: 19</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>betas <span class="ot">&lt;-</span> kept </span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>betas <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">abs_beta =</span> <span class="fu">abs</span>(kept<span class="sc">$</span>beta)) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(abs_beta))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 19 × 3
+   series               beta abs_beta
+   &lt;chr&gt;               &lt;dbl&gt;    &lt;dbl&gt;
+ 1 USTPU           -0.0961   0.0961  
+ 2 NDMANEMP        -0.0490   0.0490  
+ 3 IPMAT           -0.0276   0.0276  
+ 4 HOUSTW          -0.0235   0.0235  
+ 5 CUSR0000SAS      0.0223   0.0223  
+ 6 DPCERA3M086SBEA -0.0136   0.0136  
+ 7 MANEMP          -0.0103   0.0103  
+ 8 BUSINVx          0.00857  0.00857 
+ 9 PERMITS         -0.00746  0.00746 
+10 UEMPLT5         -0.00686  0.00686 
+11 CPIULFSL         0.00544  0.00544 
+12 T10YFFM         -0.00529  0.00529 
+13 TB3SMFFM        -0.00433  0.00433 
+14 CUSR0000SAD     -0.00354  0.00354 
+15 CES2000000008   -0.00335  0.00335 
+16 CLAIMSx          0.00105  0.00105 
+17 USWTRADE        -0.000765 0.000765
+18 DTCTHFNM         0.000576 0.000576
+19 HWI             -0.000361 0.000361</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>betas</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 19 × 2
+   series               beta
+   &lt;chr&gt;               &lt;dbl&gt;
+ 1 USTPU           -0.0961  
+ 2 NDMANEMP        -0.0490  
+ 3 IPMAT           -0.0276  
+ 4 HOUSTW          -0.0235  
+ 5 CUSR0000SAS      0.0223  
+ 6 DPCERA3M086SBEA -0.0136  
+ 7 MANEMP          -0.0103  
+ 8 BUSINVx          0.00857 
+ 9 PERMITS         -0.00746 
+10 UEMPLT5         -0.00686 
+11 CPIULFSL         0.00544 
+12 T10YFFM         -0.00529 
+13 TB3SMFFM        -0.00433 
+14 CUSR0000SAD     -0.00354 
+15 CES2000000008   -0.00335 
+16 CLAIMSx          0.00105 
+17 USWTRADE        -0.000765
+18 DTCTHFNM         0.000576
+19 HWI             -0.000361</code></pre>
+</div>
+</div>
+</section>
+<section id="the-horse-race" class="level2">
+<h2 class="anchored" data-anchor-id="the-horse-race">2.4. The Horse Race</h2>
+<p>Now run an expanding-window TS-CV with (h = 1): - test sample from January 1990 to December 2019 - training sample (1960–1979) - validation sample (1980–1989), for a total sample of 1960–1989.</p>
+<p>The comparison models:</p>
+<ul>
+<li><p>An AR(1) regression for the change in unemployment. This is equivalently stated as an ARIMA(1,1,0) for the levels of the unemployment rate.</p></li>
+<li><p>Ridge regression with () fixed at the value chosen in 2.2.</p></li>
+<li><p>Lasso regression with () fixed at the value chosen in 2.2.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Same template as in class. Only difference is that were adding in AR model</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>origins <span class="ot">&lt;-</span> <span class="fu">which</span>(fm_u<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>))</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>own <span class="ot">&lt;-</span> X[, <span class="st">"UNRATE"</span>]           <span class="co"># this month's change in unemployment, for the AR(1)</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>e_ar <span class="ot">&lt;-</span> e_ridge <span class="ot">&lt;-</span> e_lasso <span class="ot">&lt;-</span> n_kept <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(origins))</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(origins)) {</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  T <span class="ot">&lt;-</span> origins[j]</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  tr <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>(T <span class="sc">-</span> <span class="dv">1</span>)               <span class="co"># rows in this training sample</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the ar model here</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  e_ar[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y[tr] <span class="sc">~</span> own[tr])) <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">1</span>, own[T]))</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ridge and lasso models are here, alpha = 0 (ridge) and alpha = 1 (lasso)</span></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  f_r <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  f_l <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>  e_ridge[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_r, X[T, ], <span class="at">s =</span> lam_ridge)</span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>  e_lasso[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_l, X[T, ], <span class="at">s =</span> lam_lasso)</span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>  n_kept[j] <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(f_l, <span class="at">s =</span> lam_lasso)[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">!=</span> <span class="dv">0</span>)</span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a>unrate_results <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(<span class="st">"AR(1)"</span>, <span class="st">"Ridge"</span>, <span class="st">"Lasso"</span>),</span>
+<span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">RMSE =</span> <span class="fu">sqrt</span>(<span class="fu">c</span>(<span class="fu">mean</span>(e_ar<span class="sc">^</span><span class="dv">2</span>), <span class="fu">mean</span>(e_ridge<span class="sc">^</span><span class="dv">2</span>), <span class="fu">mean</span>(e_lasso<span class="sc">^</span><span class="dv">2</span>))),</span>
+<span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">MAE =</span> <span class="fu">c</span>(<span class="fu">mean</span>(<span class="fu">abs</span>(e_ar)), <span class="fu">mean</span>(<span class="fu">abs</span>(e_ridge)), <span class="fu">mean</span>(<span class="fu">abs</span>(e_lasso))))</span>
+<span id="cb43-23"><a href="#cb43-23" aria-hidden="true" tabindex="-1"></a>unrate_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  Model  RMSE   MAE
+  &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 AR(1) 0.152 0.116
+2 Ridge 0.144 0.111
+3 Lasso 0.136 0.107</code></pre>
+</div>
+</div>
+<section id="a.-1" class="level3">
+<h3 class="anchored" data-anchor-id="a.-1">2.4a.</h3>
+<p>How many forecasts are in this horse race? Report the forecast evaluation results in a table. Which model forecasts best? By what percentage does it reduce the RMSE relative to the AR(1)?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>total_fc_per_model <span class="ot">&lt;-</span> <span class="fu">length</span>(origins)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>total_fc_sum <span class="ot">&lt;-</span> total_fc_per_model <span class="sc">*</span> <span class="dv">3</span> <span class="co"># three models</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Total forecasts across all three models: {total_fc_sum}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Total forecasts across all three models: 1080</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"Each model does this many forecasts: {total_fc_per_model}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Each model does this many forecasts: 360</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>rmse_best <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fl">0.1524991</span> <span class="sc">-</span> <span class="fl">0.1357643</span>) <span class="sc">/</span> <span class="fl">0.1524991</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">glue</span>(<span class="st">"lasso % decrease compared to AR(1): {rmse_best}"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lasso % decrease compared to AR(1): 10.9737041071062</code></pre>
+</div>
+</div>
+<p><strong>Response:</strong></p>
+<p>A total of 1080 forecasts across all three models. Each model does 360 forecasts. Lasso has the lowest RMSE of 0.1357643 and MAE 0.1071958 compared to Ridge with an RMSE of 0.1444189 and MAE of 0.1107386. AR(1) which is our benchmark model also gets beat with its RMSE of 0.1524991 and MAE of 0.1159152. we see about an 11% reduction from AR(1) to Lasso.</p>
+</section>
+<section id="b.-1" class="level3">
+<h3 class="anchored" data-anchor-id="b.-1">2.4b.</h3>
+<p>Test whether the AR(1) and the lasso are equally accurate with a Diebold–Mariano test with squared error loss:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>forecast<span class="sc">::</span><span class="fu">dm.test</span>(e_ar, e_lasso, <span class="at">h =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Diebold-Mariano Test
+
+data:  e_are_lasso
+DM = 3.8003, Forecast horizon = 1, Loss function power = 2, p-value =
+0.0001697
+alternative hypothesis: two.sided</code></pre>
+</div>
+</div>
+<p>What do you conclude?</p>
+<p><strong>Response:</strong> Comparing e_ar to e_lasso. We get a positive value which is in favor of e_lasso. We get a very small p-value of 0.0001697. The null hypothesis is that the models have equal forecast accuracy. The p-value we have is significant at both the 5% and 1% level which means there is a statistically significant difference between AR(1) and lasso. We reject the null hypothesis in favor of lasso being significantly more accurate.</p>
+</section>
+<section id="c." class="level3">
+<h3 class="anchored" data-anchor-id="c.">2.4c.</h3>
+<p>Plot n_kept over time (use the dates fm_u$date[origins]). Does the lasso keep about the same number of series in every training sample? What does this tell you about how stable the lasso’s choice of predictors is?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># making sure I can put them in teh same table!</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(n_kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 360</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(fm_u<span class="sc">$</span>date[origins])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 360</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>n_kept_table <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">date =</span> fm_u<span class="sc">$</span>date[origins],</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_kept =</span> n_kept</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(n_kept_table, <span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> n_kept)) <span class="sc">+</span></span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Forecast origin"</span>, <span class="at">y =</span> <span class="st">"Number of predictors kept by lasso"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_hernandez_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Response:</strong> Lasso does not keep the same number of parameters in every training sample. It fluctuates a lot through time so its not stable. We see a lot of rises and dips in the total parameters used by lasso. Many of the 121 FRED-MD series are highly correlated so lasso is probably dropping then picking up several series.</p>
+</section>
+</section>
+<section id="sparse-vs.-dense-housing-starts" class="level2">
+<h2 class="anchored" data-anchor-id="sparse-vs.-dense-housing-starts">2.5. Sparse vs.&nbsp;Dense: Housing Starts</h2>
+<p>We discussed in class that the lasso works best when only a few predictors matter (a sparse problem), while ridge regression works best when many predictors each matter a little (a dense problem).</p>
+<p>The function below can be used to repeat Parts 2.2 and 2.4 for any variable that you choose from FRED-MD. Specifically, give the function penalized_race() the name of any FRED-MD series in quotes, e.g.&nbsp;penalized_race(“HOUST”), and it will report the forecast evaluation results for an AR(1), ridge regression, and lasso regression.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>penalized_race <span class="ot">&lt;-</span> <span class="cf">function</span>(target) {</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> fm <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">y_next =</span> <span class="fu">lead</span>(.data[[target]])) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(y_next))</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>date, <span class="sc">-</span>y_next) <span class="sc">|&gt;</span> <span class="fu">as.matrix</span>()</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> d<span class="sc">$</span>y_next</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  own <span class="ot">&lt;-</span> X[, target]</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> d<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>)</span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  val   <span class="ot">&lt;-</span> d<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>) <span class="sc">&amp;</span> d<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>)</span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  lam <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ridge =</span> <span class="dv">0</span>, <span class="at">lasso =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span>            <span class="co"># choose lambda on the validation sample</span></span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="cf">function</span>(a) {</span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>      f <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[train, ], y[train], <span class="at">alpha =</span> a, <span class="at">lambda =</span> grid)</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>      grid[<span class="fu">which.min</span>(<span class="fu">colMeans</span>((y[val] <span class="sc">-</span> <span class="fu">predict</span>(f, X[val, ]))<span class="sc">^</span><span class="dv">2</span>))]</span>
+<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>  origins <span class="ot">&lt;-</span> <span class="fu">which</span>(d<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>))</span>
+<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a>  e_ar <span class="ot">&lt;-</span> e_ridge <span class="ot">&lt;-</span> e_lasso <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(origins))</span>
+<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(origins)) {</span>
+<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>    T <span class="ot">&lt;-</span> origins[j]</span>
+<span id="cb58-17"><a href="#cb58-17" aria-hidden="true" tabindex="-1"></a>    tr <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>(T <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb58-18"><a href="#cb58-18" aria-hidden="true" tabindex="-1"></a>    e_ar[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y[tr] <span class="sc">~</span> own[tr])) <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">1</span>, own[T]))</span>
+<span id="cb58-19"><a href="#cb58-19" aria-hidden="true" tabindex="-1"></a>    f_r <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb58-20"><a href="#cb58-20" aria-hidden="true" tabindex="-1"></a>    f_l <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb58-21"><a href="#cb58-21" aria-hidden="true" tabindex="-1"></a>    e_ridge[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_r, X[T, ], <span class="at">s =</span> lam[<span class="st">"ridge"</span>])</span>
+<span id="cb58-22"><a href="#cb58-22" aria-hidden="true" tabindex="-1"></a>    e_lasso[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_l, X[T, ], <span class="at">s =</span> lam[<span class="st">"lasso"</span>])</span>
+<span id="cb58-23"><a href="#cb58-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb58-24"><a href="#cb58-24" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb58-25"><a href="#cb58-25" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(target,</span>
+<span id="cb58-26"><a href="#cb58-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_AR =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_ar<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb58-27"><a href="#cb58-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_ridge =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_ridge<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb58-28"><a href="#cb58-28" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_lasso =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_lasso<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb58-29"><a href="#cb58-29" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb58-30"><a href="#cb58-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-31"><a href="#cb58-31" aria-hidden="true" tabindex="-1"></a><span class="fu">penalized_race</span>(<span class="st">"UNRATE"</span>)    <span class="co"># should match your results in 2.4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  target RMSE_AR RMSE_ridge RMSE_lasso
+  &lt;chr&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 UNRATE   0.152      0.144      0.136</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">penalized_race</span>(<span class="st">"HOUST"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  target RMSE_AR RMSE_ridge RMSE_lasso
+  &lt;chr&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 HOUST   0.0765      0.102     0.0761</code></pre>
+</div>
+</div>
+<p>HOUST is U.S. housing starts. Its transformation code is 4, so it enters FRED-MD as the log level of housing starts, not a growth rate. Housing starts in logs are very persistent, meaning this month’s value is by far the best single predictor of next month’s.</p>
+<p>How do ridge and the lasso compare for housing starts? Using the ideas of sparse and dense problems, explain why ridge does so much worse here than it did for unemployment. (Hint: think about what ridge does to the parameter on this month’s value of housing starts, and what the lasso and AR(1) can do instead.)</p>
+<p><strong>Response:</strong> Lasso has an RMSE of 0.07606571 compared to ridge with an RMSE of 0.1019307. Interestingly enough, RMSE_AR also does well and is very close to lasso’s score with an RMSE of 0.07652832.</p>
+<p>I think ridge performs worse because ridge will try to keep all parameters and it will punish parameters that are much larger than zero. Ridge is used better in dense contexts where all the parameters matter a little. Ridge’s penalty is on squared coefficients, so these parameters really get shrunk towards zero very aggressively. Lasso will simply zero out irrelevant parameters and those that stand out don’t get punished as heavily since it uses absolute value. This allows it to keep the coefficient large and it thrives in a sparse world since its good at getting rid of irrelevant information. This works well since this is a sparse problem where this months value is by far the most important predictor so its coefficient should be close to 1. AR(1) just has one lag of the housing predictor which is why it performs very similarly to lasso.</p>
+<p>= # Part 3 – Trees, Forests, and Boosting: Peak Electricity Demand</p>
+</section>
+<section id="the-data-1" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-1">3.1. The Data</h2>
+<section id="a.-2" class="level3">
+<h3 class="anchored" data-anchor-id="a.-2">3.1a.</h3>
+<p>The vic_elec data are half-hourly and come with fpp3. Build a daily dataset with the peak half-hourly demand (in gigawatts, GW), the day’s maximum temperature, and the other features we used in class. We also add one new feature, yesterday’s maximum temperature, which we will use in 3.4. We treat each day’s maximum temperature as known when we forecast, i.e., we assume a good weather forecast.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>elec <span class="ot">&lt;-</span> vic_elec <span class="sc">|&gt;</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">index_by</span>(<span class="at">Date =</span> <span class="fu">as_date</span>(Time)) <span class="sc">|&gt;</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Peak =</span> <span class="fu">max</span>(Demand) <span class="sc">/</span> <span class="fl">1e3</span>,          <span class="co"># peak half-hourly demand (GW)</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">Temp =</span> <span class="fu">max</span>(Temperature),           <span class="co"># daily max temperature (C)</span></span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">Holiday =</span> <span class="fu">any</span>(Holiday)) <span class="sc">|&gt;</span></span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Day =</span> <span class="fu">wday</span>(Date, <span class="at">label =</span> <span class="cn">TRUE</span>),       <span class="co"># day of the week</span></span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lag1 =</span> <span class="fu">lag</span>(Peak, <span class="dv">1</span>),                  <span class="co"># yesterday's peak</span></span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lag7 =</span> <span class="fu">lag</span>(Peak, <span class="dv">7</span>),                  <span class="co"># peak one week ago</span></span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">TempLag1 =</span> <span class="fu">lag</span>(Temp, <span class="dv">1</span>)) <span class="sc">|&gt;</span>           <span class="co"># yesterday's max temperature</span></span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Lag7)) <span class="sc">|&gt;</span></span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="b.-2" class="level3">
+<h3 class="anchored" data-anchor-id="b.-2">3.1b.</h3>
+<p>Make a scatter plot of Peak against Temp, with a title and axis labels. Describe the relationship. Why is it shaped this way?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>elec <span class="sc">|&gt;</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Weekend =</span> Day <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Sat"</span>, <span class="st">"Sun"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Temp, <span class="at">y =</span> Peak, <span class="at">color =</span> Weekend)) <span class="sc">+</span></span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Peak Electricity Demand vs Daily Max Temperature, Victoria"</span>,</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Daily Max Temperature (°C)"</span>,</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Peak Half-Hourly Demand (GW)"</span>,</span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Weekend"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_hernandez_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Response:</strong></p>
+<p>We see a nonlinear relationship that resembles this ‘u’ shape. If temperatures are low, we see increase demand for heating and if temperature are high we also see an increase in demand for cooling. Usage of heaters and AC drive the GW demand higher. Between both extremes, we see less usage. These are more comfortable temperatures that don’t require a lot of AC or heating.</p>
+</section>
+</section>
+<section id="tune-boosting-on-a-validation-sample" class="level2">
+<h2 class="anchored" data-anchor-id="tune-boosting-on-a-validation-sample">3.2. Tune Boosting on a Validation Sample</h2>
+<p>In 3.3 we will use boosting as one of our candidate models. In this section, we will tune the parameters of the boosting model, which include the tree depth, learning rate, and number of trees. We will choose the tuning parameters by training on 2012 data and validating on 2013 data, using a small grid for the three tuning parameters.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Day"</span>, <span class="st">"Holiday"</span>, <span class="st">"Temp"</span>, <span class="st">"Lag1"</span>, <span class="st">"Lag7"</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>fit_xgb <span class="ot">&lt;-</span> <span class="cf">function</span>(d, depth, eta, rounds) {</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xgboost</span>(<span class="at">x =</span> d[features], <span class="at">y =</span> d<span class="sc">$</span>Peak, <span class="at">nrounds =</span> rounds, <span class="at">max_depth =</span> depth,</span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">learning_rate =</span> eta, <span class="at">nthreads =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, <span class="fu">year</span>(Date) <span class="sc">==</span> <span class="dv">2012</span>)</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>va <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, <span class="fu">year</span>(Date) <span class="sc">==</span> <span class="dv">2013</span>)</span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">depth =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>), <span class="at">eta =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.3</span>), <span class="at">rounds =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">500</span>))</span>
+<span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a>xgb_grid<span class="sc">$</span>val_rmse <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(xgb_grid)) {</span>
+<span id="cb64-14"><a href="#cb64-14" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">fit_xgb</span>(tr, xgb_grid<span class="sc">$</span>depth[i], xgb_grid<span class="sc">$</span>eta[i], xgb_grid<span class="sc">$</span>rounds[i])</span>
+<span id="cb64-15"><a href="#cb64-15" aria-hidden="true" tabindex="-1"></a>  xgb_grid<span class="sc">$</span>val_rmse[i] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((va<span class="sc">$</span>Peak <span class="sc">-</span> <span class="fu">predict</span>(m, va[features]))<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb64-16"><a href="#cb64-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb64-17"><a href="#cb64-17" aria-hidden="true" tabindex="-1"></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">arrange</span>(xgb_grid, val_rmse)</span>
+<span id="cb64-18"><a href="#cb64-18" aria-hidden="true" tabindex="-1"></a>xgb_grid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 4
+   depth   eta rounds val_rmse
+   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;
+ 1     2  0.3     100    0.315
+ 2     2  0.05    500    0.320
+ 3     4  0.3     100    0.342
+ 4     4  0.3     500    0.344
+ 5     2  0.3     500    0.345
+ 6     4  0.05    500    0.351
+ 7     4  0.05    100    0.355
+ 8     6  0.05    500    0.363
+ 9     6  0.05    100    0.365
+10     2  0.05    100    0.365
+11     6  0.3     100    0.369
+12     6  0.3     500    0.369</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>best <span class="ot">&lt;-</span> xgb_grid[<span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>How many combinations of tuning parameters does the code given above try? Which combination is chosen? Do deeper trees do better or worse than shallow ones?</p>
+<p><strong>Response:</strong></p>
+<p>So we see the depths 2, 4, and 6 tested. The tree depth yielding the lowest RMSE is the tree with a depth of 2. Shallower trees seem to perform better than deeper trees in this case becasue deeper trees tend to overfit. The total combinations tried are in expand grids: expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500)). So 3 x 2 x 2 = 12 so there are 12 model combinations that are tested. The chosen combination is a depth of 2, eta of 0.3, 100 rounds and an RMSE of 0.3154155.</p>
+</section>
+<section id="the-horse-race-1" class="level2">
+<h2 class="anchored" data-anchor-id="the-horse-race-1">3.3. The Horse Race</h2>
+<p>Now run a TS-CV using a test sample that includes every day of 2014. The forecast horizon is (h=1) day ahead. The training sample is an expanding window, and to speed things up, we re-estimate the models every 28 days. Compare five models:</p>
+<ul>
+<li>a seasonal random walk (the peak on the same day last week)</li>
+<li>a regression that is linear in temperature</li>
+<li>a regression with temperature and temperature squared</li>
+<li>a random forest</li>
+<li>boosting with the tuning parameters chosen in 3.2</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>test_dates <span class="ot">&lt;-</span> elec<span class="sc">$</span>Date[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">==</span> <span class="dv">2014</span>]</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>refit_dates <span class="ot">&lt;-</span> test_dates[<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(test_dates), <span class="at">by =</span> <span class="dv">28</span>)]</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>elec_fc <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(refit_dates)) {</span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> refit_dates[k]</span>
+<span id="cb67-7"><a href="#cb67-7" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (k <span class="sc">&lt;</span> <span class="fu">length</span>(refit_dates)) refit_dates[k <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">max</span>(elec<span class="sc">$</span>Date)</span>
+<span id="cb67-8"><a href="#cb67-8" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&lt;</span> start)</span>
+<span id="cb67-9"><a href="#cb67-9" aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&gt;=</span> start, Date <span class="sc">&lt;=</span> end)</span>
+<span id="cb67-10"><a href="#cb67-10" aria-hidden="true" tabindex="-1"></a>  m_lin  <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb67-11"><a href="#cb67-11" aria-hidden="true" tabindex="-1"></a>  m_quad <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> <span class="fu">I</span>(Temp<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb67-12"><a href="#cb67-12" aria-hidden="true" tabindex="-1"></a>  m_rf   <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb67-13"><a href="#cb67-13" aria-hidden="true" tabindex="-1"></a>  m_xgb  <span class="ot">&lt;-</span> <span class="fu">fit_xgb</span>(train, best<span class="sc">$</span>depth, best<span class="sc">$</span>eta, best<span class="sc">$</span>rounds)</span>
+<span id="cb67-14"><a href="#cb67-14" aria-hidden="true" tabindex="-1"></a>  elec_fc <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(elec_fc, <span class="fu">tibble</span>(</span>
+<span id="cb67-15"><a href="#cb67-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> test<span class="sc">$</span>Date, <span class="at">Actual =</span> test<span class="sc">$</span>Peak,</span>
+<span id="cb67-16"><a href="#cb67-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">srw =</span> test<span class="sc">$</span>Lag7,</span>
+<span id="cb67-17"><a href="#cb67-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">linear =</span> <span class="fu">predict</span>(m_lin, test),</span>
+<span id="cb67-18"><a href="#cb67-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">quadratic =</span> <span class="fu">predict</span>(m_quad, test),</span>
+<span id="cb67-19"><a href="#cb67-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">forest =</span> <span class="fu">predict</span>(m_rf, test)<span class="sc">$</span>predictions,</span>
+<span id="cb67-20"><a href="#cb67-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">boosting =</span> <span class="fu">predict</span>(m_xgb, test[features])))</span>
+<span id="cb67-21"><a href="#cb67-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb67-22"><a href="#cb67-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb67-23"><a href="#cb67-23" aria-hidden="true" tabindex="-1"></a>elec_accuracy <span class="ot">&lt;-</span> <span class="cf">function</span>(fc) {</span>
+<span id="cb67-24"><a href="#cb67-24" aria-hidden="true" tabindex="-1"></a>  fc <span class="sc">|&gt;</span></span>
+<span id="cb67-25"><a href="#cb67-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(<span class="sc">-</span><span class="fu">c</span>(Date, Actual), <span class="at">names_to =</span> <span class="st">"Model"</span>, <span class="at">values_to =</span> <span class="st">"Forecast"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb67-26"><a href="#cb67-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Model) <span class="sc">|&gt;</span></span>
+<span id="cb67-27"><a href="#cb67-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">RMSE =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((Actual <span class="sc">-</span> Forecast)<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb67-28"><a href="#cb67-28" aria-hidden="true" tabindex="-1"></a>              <span class="at">MAE =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(Actual <span class="sc">-</span> Forecast))) <span class="sc">|&gt;</span></span>
+<span id="cb67-29"><a href="#cb67-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(RMSE)</span>
+<span id="cb67-30"><a href="#cb67-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb67-31"><a href="#cb67-31" aria-hidden="true" tabindex="-1"></a><span class="fu">elec_accuracy</span>(elec_fc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  Model      RMSE   MAE
+  &lt;chr&gt;     &lt;dbl&gt; &lt;dbl&gt;
+1 boosting  0.318 0.217
+2 quadratic 0.337 0.226
+3 forest    0.339 0.226
+4 linear    0.489 0.336
+5 srw       0.862 0.497</code></pre>
+</div>
+</div>
+<section id="a.-3" class="level3">
+<h3 class="anchored" data-anchor-id="a.-3">3.3a.</h3>
+<p>Report the forecast evaluation results in a table. Rank the models. How do the results compare with what we found for total daily demand in class?</p>
+<p><strong>Response:</strong> We see that boosting has the lowest RMSE of 0.3177455 and MAE of 0.2174207. Quadratic is close behind and this shows similar results to what we got in class in terms of RMSE ranking. The models are ranked by boosting, quadratic, forest, linear and srw form the lowest RMSE/MAE at the top to the highest at the bottom.</p>
+</section>
+<section id="b.-3" class="level3">
+<h3 class="anchored" data-anchor-id="b.-3">3.3b.</h3>
+<p>Find the largest peak in the training data (2012–2013). Then, list the days in 2014 when the peak was higher than the 2012–2013 peak:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(elec<span class="sc">$</span>Peak[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">&lt;=</span> <span class="dv">2013</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8.897406</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>elec_fc <span class="sc">|&gt;</span> <span class="fu">filter</span>(Actual <span class="sc">&gt;</span> <span class="fu">max</span>(elec<span class="sc">$</span>Peak[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">&lt;=</span> <span class="dv">2013</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 7
+  Date       Actual   srw linear quadratic forest boosting
+  &lt;date&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;
+1 2014-01-14   9.11  4.60   7.05      9.72   7.67     8.68
+2 2014-01-15   9.18  5.00   8.37     10.2    7.91     8.34
+3 2014-01-16   9.35  5.97   8.60     10.9    7.89     8.37
+4 2014-01-17   9.28  7.04   8.64     10.9    7.85     8.19
+5 2014-01-28   9.22  5.25   6.78      9.22   8.08     8.52</code></pre>
+</div>
+</div>
+<p>For these days, compare the forecasts of the forest and boosting with the regression with temperature squared. Explain what you see using what you learned in class about how trees forecast. Why would this matter to a grid operator?</p>
+<p><strong>Response:</strong> For each day we have the actual peak demand (GW). Comparing this to linear and quadratic, we see that linear under-forecasts and quadratic over-forecasts the load on the power grid. For forest and boosting, we see under-forecasting as well, with boosting being a little closer to the actual daily value, and their forecasts barely change from day to day. The problem with trees is that they average at their leaves. This means trees can’t predict anything higher than what they have seen in the training data. These were heatwave days, hotter than almost anything in the training data, so they all land in the same leaf and the trees’ forecasts hit a ceiling. Quadratic is a function of temperature, so it can predict higher values as the temperature rises. This matters because under-forecasting usage is more detrimental than over-forecasting it. If you under-forecast, not enough power is scheduled, and people may not have energy to power their homes.</p>
+</section>
+</section>
+<section id="feature-engineering-yesterdays-temperature" class="level2">
+<h2 class="anchored" data-anchor-id="feature-engineering-yesterdays-temperature">3.4. Feature Engineering: Yesterday’s Temperature</h2>
+<p>During a heat wave, buildings heat up over several days. This means air conditioners work harder on the second or third hot day in a row than they do on the first. Yesterday’s temperature may therefore help forecast today’s peak demand. To investigate this possibility, add TempLag1 and the square of TempLag1 to the regression that includes temperature and temperature squared. Also, add TempLag1 to the boosting model, keeping the tuning parameters chosen in 3.2:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>features2 <span class="ot">&lt;-</span> <span class="fu">c</span>(features, <span class="st">"TempLag1"</span>)       <span class="co"># add yesterday's temperature</span></span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>elec_fc2 <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(refit_dates)) {</span>
+<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> refit_dates[k]</span>
+<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (k <span class="sc">&lt;</span> <span class="fu">length</span>(refit_dates)) refit_dates[k <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">max</span>(elec<span class="sc">$</span>Date)</span>
+<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&lt;</span> start)</span>
+<span id="cb73-8"><a href="#cb73-8" aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&gt;=</span> start, Date <span class="sc">&lt;=</span> end)</span>
+<span id="cb73-9"><a href="#cb73-9" aria-hidden="true" tabindex="-1"></a>  m_quad2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> <span class="fu">I</span>(Temp<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> TempLag1 <span class="sc">+</span> <span class="fu">I</span>(TempLag1<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb73-10"><a href="#cb73-10" aria-hidden="true" tabindex="-1"></a>                  Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb73-11"><a href="#cb73-11" aria-hidden="true" tabindex="-1"></a>  m_xgb2 <span class="ot">&lt;-</span> <span class="fu">xgboost</span>(<span class="at">x =</span> train[features2], <span class="at">y =</span> train<span class="sc">$</span>Peak, <span class="at">nrounds =</span> best<span class="sc">$</span>rounds,</span>
+<span id="cb73-12"><a href="#cb73-12" aria-hidden="true" tabindex="-1"></a>                    <span class="at">max_depth =</span> best<span class="sc">$</span>depth, <span class="at">learning_rate =</span> best<span class="sc">$</span>eta,</span>
+<span id="cb73-13"><a href="#cb73-13" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nthreads =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb73-14"><a href="#cb73-14" aria-hidden="true" tabindex="-1"></a>  elec_fc2 <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(elec_fc2, <span class="fu">tibble</span>(</span>
+<span id="cb73-15"><a href="#cb73-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> test<span class="sc">$</span>Date, <span class="at">Actual =</span> test<span class="sc">$</span>Peak,</span>
+<span id="cb73-16"><a href="#cb73-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">quadratic_templag =</span> <span class="fu">predict</span>(m_quad2, test),</span>
+<span id="cb73-17"><a href="#cb73-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">boosting_templag =</span> <span class="fu">predict</span>(m_xgb2, test[features2])))</span>
+<span id="cb73-18"><a href="#cb73-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb73-19"><a href="#cb73-19" aria-hidden="true" tabindex="-1"></a><span class="fu">elec_accuracy</span>(elec_fc2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  Model              RMSE   MAE
+  &lt;chr&gt;             &lt;dbl&gt; &lt;dbl&gt;
+1 quadratic_templag 0.272 0.191
+2 boosting_templag  0.300 0.206</code></pre>
+</div>
+</div>
+<p>How much does the new feature help each model? Which model is now the best overall? What does this tell you about the relative importance of choosing a fancier model vs.&nbsp;building better features?</p>
+<p><strong>Response:</strong> This new feature has helped by lowering the previous RMSE and MAE down for both these models. We see RMSE drop from 0.3177455 to 0.3001995 (about 5.5%) and MAE drop from 0.2174207 to 0.2063415 (about 5%) for our boosting model. Same behavior for RMSE 0.3372035 to 0.2719770 (about 19%) and MAE from 0.2258224 to 0.1909357 (about 15%) for quadratic.</p>
+<p>Across both RMSE and MAE, quadratic performs the best with lower errors. We can see that features matter more here. Boosted Trees is a much fancier model than quadratic. However, a fancy model with features that capture little information will under-perform. Less sophisticated models with features that capture as much signal as they can will always do well. Before the new feature boosting beat the quadratic, and after it the quadratic wins, so one feature reversed the ranking.</p>
+</section>
+</section>
+<section id="part-4-forecasting-recessions-at-short-and-long-horizons" class="level1">
+<h1>Part 4 – Forecasting Recessions at Short and Long Horizons</h1>
+<section id="the-data-2" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-2">4.1. The Data</h2>
+<section id="a.-4" class="level3">
+<h3 class="anchored" data-anchor-id="a.-4">4.1a.</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"USREC"</span>, <span class="st">"GS10"</span>, <span class="st">"TB3MS"</span>, <span class="st">"UNRATE"</span>)</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>rec_raw <span class="ot">&lt;-</span> <span class="fu">map</span>(ids, \(id) <span class="fu">fredr</span>(<span class="at">series_id =</span> id) <span class="sc">|&gt;</span></span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">select</span>(date, value) <span class="sc">|&gt;</span></span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">rename</span>(<span class="sc">!!</span><span class="at">id :=</span> value)) <span class="sc">|&gt;</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reduce</span>(inner_join, <span class="at">by =</span> <span class="st">"date"</span>)</span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(rec_raw, <span class="st">"data/recession_data.csv"</span>)</span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>rec_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/recession_data.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The map() line pulls each series in turn and renames its value column to the series name, and reduce(inner_join) merges the four into one tibble by date. Using map() is a convenient way to pull and merge multiple series without writing a lot of repetitive code.</p>
+</section>
+</section>
+<section id="the-horse-race-at-horizon-h" class="level2">
+<h2 class="anchored" data-anchor-id="the-horse-race-at-horizon-h">4.2. The Horse Race at Horizon (h)</h2>
+<p>The function below runs an expanding-window TS-CV for a recession (h) months ahead. The first forecast origin is December 1979, and the last forecast is for a recession in December 2024. At each forecast origin it estimates five models:</p>
+<ul>
+<li><p>Benchmark: This simply predicts the probability of recession as the share of recession months in the training sample. There are no predictors in this model.</p></li>
+<li><p>Logit with the term spread (10-year yield minus 3-month T-bill rate)</p></li>
+<li><p>Logit with the unemployment change (the change in the unemployment rate over the last three months)</p></li>
+<li><p>Logit with both predictors</p></li>
+<li><p>Random forest classifier with both predictors</p></li>
+</ul>
+<p>In this function, notice the line train &lt;- d[1:(o - h), ]. At origin o we can only use training observations whose outcome, (h) months later, is already known.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>rec_race <span class="ot">&lt;-</span> <span class="cf">function</span>(h) {</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> rec_raw <span class="sc">|&gt;</span></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">term =</span> GS10 <span class="sc">-</span> TB3MS,                    <span class="co"># term spread</span></span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">dunemp =</span> UNRATE <span class="sc">-</span> <span class="fu">lag</span>(UNRATE, <span class="dv">3</span>),       <span class="co"># 3-month change in unemployment</span></span>
+<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">rec_h =</span> <span class="fu">lead</span>(USREC, h)) <span class="sc">|&gt;</span>              <span class="co"># recession h months later</span></span>
+<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1954-01-01"</span>),</span>
+<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>           date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">"2024-12-01"</span>) <span class="sc">-</span> <span class="fu">months</span>(h))</span>
+<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a>  first <span class="ot">&lt;-</span> <span class="fu">which</span>(d<span class="sc">$</span>date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>))</span>
+<span id="cb76-9"><a href="#cb76-9" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb76-10"><a href="#cb76-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (o <span class="cf">in</span> first<span class="sc">:</span><span class="fu">nrow</span>(d)) {</span>
+<span id="cb76-11"><a href="#cb76-11" aria-hidden="true" tabindex="-1"></a>    train <span class="ot">&lt;-</span> d[<span class="dv">1</span><span class="sc">:</span>(o <span class="sc">-</span> h), ]                        <span class="co"># outcomes known by month o</span></span>
+<span id="cb76-12"><a href="#cb76-12" aria-hidden="true" tabindex="-1"></a>    m_term <span class="ot">&lt;-</span> <span class="fu">glm</span>(rec_h <span class="sc">~</span> term, <span class="at">family =</span> binomial, <span class="at">data =</span> train)</span>
+<span id="cb76-13"><a href="#cb76-13" aria-hidden="true" tabindex="-1"></a>    m_unemp <span class="ot">&lt;-</span> <span class="fu">glm</span>(rec_h <span class="sc">~</span> dunemp, <span class="at">family =</span> binomial, <span class="at">data =</span> train)</span>
+<span id="cb76-14"><a href="#cb76-14" aria-hidden="true" tabindex="-1"></a>    m_both <span class="ot">&lt;-</span> <span class="fu">glm</span>(rec_h <span class="sc">~</span> term <span class="sc">+</span> dunemp, <span class="at">family =</span> binomial, <span class="at">data =</span> train)</span>
+<span id="cb76-15"><a href="#cb76-15" aria-hidden="true" tabindex="-1"></a>    m_rf <span class="ot">&lt;-</span> <span class="fu">ranger</span>(<span class="fu">factor</span>(rec_h) <span class="sc">~</span> term <span class="sc">+</span> dunemp, <span class="at">data =</span> train,</span>
+<span id="cb76-16"><a href="#cb76-16" aria-hidden="true" tabindex="-1"></a>                   <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">num.trees =</span> <span class="dv">500</span>)</span>
+<span id="cb76-17"><a href="#cb76-17" aria-hidden="true" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(out, <span class="fu">tibble</span>(</span>
+<span id="cb76-18"><a href="#cb76-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">origin =</span> d<span class="sc">$</span>date[o],</span>
+<span id="cb76-19"><a href="#cb76-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">target =</span> d<span class="sc">$</span>date[o] <span class="sc">+</span> <span class="fu">months</span>(h),</span>
+<span id="cb76-20"><a href="#cb76-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> d<span class="sc">$</span>rec_h[o],</span>
+<span id="cb76-21"><a href="#cb76-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">bench =</span> <span class="fu">mean</span>(train<span class="sc">$</span>rec_h),</span>
+<span id="cb76-22"><a href="#cb76-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">logit_term =</span> <span class="fu">predict</span>(m_term, d[o, ], <span class="at">type =</span> <span class="st">"response"</span>),</span>
+<span id="cb76-23"><a href="#cb76-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">logit_unemp =</span> <span class="fu">predict</span>(m_unemp, d[o, ], <span class="at">type =</span> <span class="st">"response"</span>),</span>
+<span id="cb76-24"><a href="#cb76-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">logit_both =</span> <span class="fu">predict</span>(m_both, d[o, ], <span class="at">type =</span> <span class="st">"response"</span>),</span>
+<span id="cb76-25"><a href="#cb76-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">forest =</span> <span class="fu">predict</span>(m_rf, d[o, ])<span class="sc">$</span>predictions[, <span class="st">"1"</span>]))</span>
+<span id="cb76-26"><a href="#cb76-26" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb76-27"><a href="#cb76-27" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb76-28"><a href="#cb76-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After pasting the above function into your script, run the code below, which will execute this function for a short horizon, (h = 3) months, and the long horizon we used in class, (h = 12) months. Each will take about a minute.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">422</span>)</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>rec_fc_3 <span class="ot">&lt;-</span> <span class="fu">rec_race</span>(<span class="dv">3</span>)</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">422</span>)</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>rec_fc_12 <span class="ot">&lt;-</span> <span class="fu">rec_race</span>(<span class="dv">12</span>)</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(rec_fc_3, <span class="st">"results/rec_fc_3.rds"</span>)</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(rec_fc_12, <span class="st">"results/rec_fc_12.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="brier-scores-and-auc" class="level2">
+<h2 class="anchored" data-anchor-id="brier-scores-and-auc">4.3. Brier Scores and AUC</h2>
+<p>Compute the Brier score and the AUC of each model at each horizon:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="cf">function</span>(fc) {</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  fc <span class="sc">|&gt;</span></span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(bench<span class="sc">:</span>forest, <span class="at">names_to =</span> <span class="st">"Model"</span>, <span class="at">values_to =</span> <span class="st">"p"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Model) <span class="sc">|&gt;</span></span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">Brier =</span> <span class="fu">mean</span>((y <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb78-6"><a href="#cb78-6" aria-hidden="true" tabindex="-1"></a>              <span class="at">AUC =</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(y, p, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb78-7"><a href="#cb78-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb78-8"><a href="#cb78-8" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(rec_fc_3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  Model        Brier   AUC
+  &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt;
+1 bench       0.0965 0.558
+2 forest      0.0917 0.823
+3 logit_both  0.0853 0.823
+4 logit_term  0.0982 0.554
+5 logit_unemp 0.0819 0.884</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(rec_fc_12)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  Model        Brier   AUC
+  &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt;
+1 bench       0.0924 0.565
+2 forest      0.0937 0.757
+3 logit_both  0.0861 0.790
+4 logit_term  0.0843 0.815
+5 logit_unemp 0.0938 0.600</code></pre>
+</div>
+</div>
+<section id="a.-5" class="level3">
+<h3 class="anchored" data-anchor-id="a.-5">4.3a.</h3>
+<p>Report results for each horizon in tables. Which predictor works best at (h = 3) and which at (h = 12)? Does either one beat the benchmark’s Brier score at both horizons? Give an economic explanation for why the best predictor changes with the horizon.</p>
+<p><strong>Response:</strong> At h = 3 unemployment change is the best predictor (this is the logit_unemp model). It has the lowest Briar score of 0.08190842 and the highest AUC score of 0.8836853. The term spread doesn’t do very well at this horizon (logit_term model) with a highest Briar score of 0.09816313 and a low AUC of 0.5544735 which is on par with the bench model. At h = 12, the roles flip where the term spread performs better with the lowest Brier score of 0.08434702 and highest AUC of 0.8151911. Term doesn’t perform well agains the benchmark at a shorter horizon but beats it at a longer horizon. Unemployment does beat the benchmark at a shorter horizon but fails at a longer horizon.</p>
+<p>The model that incorporates both unemployment and the term (logit_both) does better than the benchmark model on both horizons but doesn’t beat just the term on a long horizon or just the unemployment on a short horizon. The best predictor changes with the horizon because the two variables give signals at different times. Unemployment starts rising as a recession begins, so it is a good signal of a recession in the next few months but gives little warning a year ahead. The term spread is better at a longer horizon because the yield curve has historically inverted, with short-term rates rising above long-term rates, about a year before recessions.</p>
+</section>
+<section id="b.-4" class="level3">
+<h3 class="anchored" data-anchor-id="b.-4">4.3b.</h3>
+<p>How does the random forest compare to the logit models? Why might a flexible machine learning model have trouble here? (Hint: count the number of recessions in the sample.)</p>
+<p><strong>Response:</strong> Forest does better than the term model at h = 3 but is beat for the unemployment/term model and just the unemployment. Forest is worse than the benchmark model on its Briar scores at both horizons. At h = 12, its on par with logit_unemp (slightly worse). There are a total of ten recessions across the data set. This is a problem for trees because they need a lot of data for the sample splits. With so few events, it will overfit. Another reason could be that the recessions are very different. Logit model assumes a much simpler relationships.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>rec_sample <span class="ot">&lt;-</span> rec_raw <span class="sc">|&gt;</span></span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1954-01-01"</span>), date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">"2024-12-01"</span>))</span>
+<span id="cb82-3"><a href="#cb82-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb82-4"><a href="#cb82-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diff</span>(rec_sample<span class="sc">$</span>USREC) <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 10</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="a-closer-look-at-the-short-horizon" class="level2">
+<h2 class="anchored" data-anchor-id="a-closer-look-at-the-short-horizon">4.4. A Closer Look at the Short Horizon</h2>
+<section id="a.-6" class="level3">
+<h3 class="anchored" data-anchor-id="a.-6">4.4a.</h3>
+<p>Plot the (h = 3) forecasts from the logit with the unemployment change predictor. The code below will do this, and will also shade the actual recession months:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>rec_fc_3 <span class="sc">|&gt;</span></span>
+<span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(target)) <span class="sc">+</span></span>
+<span id="cb84-3"><a href="#cb84-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="fu">aes</span>(<span class="at">y =</span> y), <span class="at">fill =</span> <span class="st">"grey85"</span>) <span class="sc">+</span></span>
+<span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> logit_unemp), <span class="at">color =</span> <span class="st">"#D55E00"</span>) <span class="sc">+</span></span>
+<span id="cb84-5"><a href="#cb84-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Probability of Recession in Three Months, Logit with Unemployment Change"</span>,</span>
+<span id="cb84-6"><a href="#cb84-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Month being forecast"</span>, <span class="at">y =</span> <span class="st">"Probability"</span>) <span class="sc">+</span></span>
+<span id="cb84-7"><a href="#cb84-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_hernandez_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Does the forecast give warning before each recession begins or does it mostly rise once a recession is already under way? Discuss some implications of this for a policymaker who wants to use this forecast to prevent recessions.</p>
+<p><strong>Response:</strong></p>
+<p>This rises once the recession is underway. There are no clear warnings prior and it shows low probabilities. This fits what the predictor is, so unemployment rises because were in a recession. For a policymaker, I would say this is much too late to prevent a recession. This could be more useful for responding in some way.</p>
+</section>
+<section id="b.-5" class="level3">
+<h3 class="anchored" data-anchor-id="b.-5">4.4b.</h3>
+<p>Plot the ROC curve for the same forecasts, and check their calibration by grouping them:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>roc_3 <span class="ot">&lt;-</span> <span class="fu">roc</span>(rec_fc_3<span class="sc">$</span>y, rec_fc_3<span class="sc">$</span>logit_unemp, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(roc_3, <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_hernandez_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>rec_fc_3 <span class="sc">|&gt;</span></span>
+<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">bin =</span> <span class="fu">cut</span>(logit_unemp, <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="dv">1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb86-3"><a href="#cb86-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(bin) <span class="sc">|&gt;</span></span>
+<span id="cb86-4"><a href="#cb86-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">months =</span> <span class="fu">n</span>(),</span>
+<span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">avg_forecast =</span> <span class="fu">mean</span>(logit_unemp),</span>
+<span id="cb86-6"><a href="#cb86-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">share_recession =</span> <span class="fu">mean</span>(y))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  bin       months avg_forecast share_recession
+  &lt;fct&gt;      &lt;int&gt;        &lt;dbl&gt;           &lt;dbl&gt;
+1 (0,0.1]      255       0.0692         0.00392
+2 (0.1,0.2]    212       0.134          0.118  
+3 (0.2,0.4]     47       0.278          0.447  
+4 (0.4,1]       24       0.609          0.417  </code></pre>
+</div>
+</div>
+<p>Are the forecasts well calibrated? In which groups are the forecasts too high, and in which are they too low?</p>
+<p><strong>Response:</strong></p>
+<p>I would say the calibrations are mixed. For example, in bin (0, 0.1) we see an average forecast of 0.06919541 (6.9%) but its share recession is 0.003921569 (0.4%). So in months where we predicted a 7% chance of a recession, only 0.4% of those months actually had a recession. We se some good performance in bin (0.1,0.2) where our average forecast is 0.13407691 (13%) and our share recession is 0.117924528 (11%). In months where we predicted about a 13% chance of recession, about 12% of those months actually had one.Some of these forecasts are well calibrated and others are not.</p>
+</section>
+<section id="c.-1" class="level3">
+<h3 class="anchored" data-anchor-id="c.-1">4.4c.</h3>
+<p>Suppose a manufacturer will cut back production plans if the forecast probability of a recession in three months is above 25%. Compute the true positive rate and false positive rate of this rule:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>rec_fc_3 <span class="sc">|&gt;</span></span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">TPR =</span> <span class="fu">mean</span>(logit_unemp[y <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="fl">0.25</span>),</span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">FPR =</span> <span class="fu">mean</span>(logit_unemp[y <span class="sc">==</span> <span class="dv">0</span>] <span class="sc">&gt;</span> <span class="fl">0.25</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 2
+    TPR    FPR
+  &lt;dbl&gt;  &lt;dbl&gt;
+1 0.491 0.0582</code></pre>
+</div>
+</div>
+<p>Explain in words what each number means for the manufacturer. If a missed recession is much more costly for the manufacturer than a false alarm, should it raise or lower the 25% threshold? Why?</p>
+<p><strong>Response:</strong> TPR or the “True positive rate” represents the percentage of the time a recession actually happens and we said there would be one (forecast of 25% or higher). Here it’s 0.49, so we catch about 49% of recession months. FPR or “False positive rate” represents the percentage of the time there is no recession and we said there would be one. Here it’s 0.058, so we give a false alarm in about 6% of non-recession months. If a missed recession is much more costly, it means a false negative is more detrimental, where we think a recession won’t happen and it does. We should lower our threshold if it’s worse to be in a false negative case, because a lower threshold raises our TPR and catches more recessions, at the cost of a higher FPR (more false alarms).</p>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
