@@ -581,21 +581,60 @@ rec_sample <- rec_raw |>
 sum(diff(rec_sample$USREC) == 1)
 ```
 
+## 4.4. A Closer Look at the Short Horizon
+
+### 4.4a. 
+
+Plot the \(h = 3\) forecasts from the logit with the unemployment change predictor. The code below will do this, and will also shade the actual recession months:
+
+```{r}
+rec_fc_3 |>
+  ggplot(aes(target)) +
+  geom_area(aes(y = y), fill = "grey85") +
+  geom_line(aes(y = logit_unemp), color = "#D55E00") +
+  labs(title = "Probability of Recession in Three Months, Logit with Unemployment Change",
+       x = "Month being forecast", y = "Probability") +
+  theme_minimal()
+```
+
+Does the forecast give warning before each recession begins or does it mostly rise once a recession is already under way? Discuss some implications of this for a policymaker who wants to use this forecast to prevent recessions.
+
+**Response:**
 
 
+### 4.4b. 
 
+Plot the ROC curve for the same forecasts, and check their calibration by grouping them:
 
+```{r}
+roc_3 <- roc(rec_fc_3$y, rec_fc_3$logit_unemp, quiet = TRUE)
+plot(roc_3, legacy.axes = TRUE)
 
+rec_fc_3 |>
+  mutate(bin = cut(logit_unemp, c(0, 0.1, 0.2, 0.4, 1))) |>
+  group_by(bin) |>
+  summarise(months = n(),
+            avg_forecast = mean(logit_unemp),
+            share_recession = mean(y))
+```
 
+Are the forecasts well calibrated? In which groups are the forecasts too high, and in which are they too low?
 
+**Response:**
 
+### 4.4c. 
 
+Suppose a manufacturer will cut back production plans if the forecast probability of a recession in three months is above 25%. Compute the true positive rate and false positive rate of this rule:
 
+```{r}
+rec_fc_3 |>
+  summarise(TPR = mean(logit_unemp[y == 1] > 0.25),
+            FPR = mean(logit_unemp[y == 0] > 0.25))
+```
 
+Explain in words what each number means for the manufacturer. If a missed recession is much more costly for the manufacturer than a false alarm, should it raise or lower the 25% threshold? Why?
 
-
-
-
+**Response:**
 
 
 

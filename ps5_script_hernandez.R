@@ -362,5 +362,39 @@ score <- function(fc) {
 score(rec_fc_3)
 score(rec_fc_12)
 
+rec_sample <- rec_raw |>
+  filter(date >= as.Date("1954-01-01"), date <= as.Date("2024-12-01"))
+
+sum(diff(rec_sample$USREC) == 1)
+
+# 4.4. A Closer Look at the Short Horizon
+
+# 4.4a. 
+
+rec_fc_3 |>
+  ggplot(aes(target)) +
+  geom_area(aes(y = y), fill = "grey85") +
+  geom_line(aes(y = logit_unemp), color = "#D55E00") +
+  labs(title = "Probability of Recession in Three Months, Logit with Unemployment Change",
+       x = "Month being forecast", y = "Probability") +
+  theme_minimal()
+
+# 4.4b. 
+
+roc_3 <- roc(rec_fc_3$y, rec_fc_3$logit_unemp, quiet = TRUE)
+plot(roc_3, legacy.axes = TRUE)
+
+rec_fc_3 |>
+  mutate(bin = cut(logit_unemp, c(0, 0.1, 0.2, 0.4, 1))) |>
+  group_by(bin) |>
+  summarise(months = n(),
+            avg_forecast = mean(logit_unemp),
+            share_recession = mean(y))
+
+
+
+
+
+
 
 
