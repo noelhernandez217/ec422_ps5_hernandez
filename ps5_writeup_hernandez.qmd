@@ -119,6 +119,8 @@ Which value of (\lambda) is chosen for each method? Using the plot produced by t
 
 For lasso, we get a lambda of 0.01263848 and for ridge we get a lambda of 0.28683168. For lasso, smaller values of lambda have lower RSME and as it increases, it eventually hits a plateau where bigger values just yield the same constant RMSE. For ridge, smaller values of lambda and bigger values gradually increase but it looks like it also hits a plateau at the same spot as lasso.
 
+The reason each end of the plot forecasts poorly is because of the extremes. If we make lambda very small, we essentially have OLS so we have a lot estimation error as a result since we overfit on training data. If we make lambda too big, we lose parameters that might be capture signal so we get approximation error from that. 
+
 ## 2.3. Which Variables Does the Lasso Select?
 
 First, estimate the lasso on the training plus validation samples together (1960–1989) at the value of (\lambda) you chose in 2.2. Next, list the predictors it keeps:
@@ -137,12 +139,11 @@ nrow(kept)
 
 How many of the 121 series does the lasso keep? Look up the names and transformations of the five series with the largest parameters (in absolute value) in FRED-MD_updated_appendix.pdf. This document is available in the Problem Set 5 assignment on Canvas. Do the signs of the parameters make sense for these predictors of next month’s change in unemployment? Is UNRATE itself among them?
 
-**Response:** Lasso keeps 19 of the 121 parameters. 
+**Response:** Lasso keeps 19 of the 121 series 
 
-The top 5 largest values kept are All Employees: Trade, Transportation & Utilities (USTPU), All Employees: Nondurable goods (NDMANEMP), IP: Materials (IPMAT), Housing Starts, West (HOUSTW) and CPI : Services (CUSR0000SAS). Four four of these five are negative with the only positive slope coefficient being for CPI : SERVICES (CPI services is +). 
+The top 5 largest values kept are All Employees: Trade, Transportation & Utilities (USTPU) which is monthly growth rate, All Employees: Nondurable goods (NDMANEMP) which is monthly growth rate, IP: Materials (IPMAT) which is monthly growth rate, Housing Starts, West (HOUSTW) which is log level and CPI : Services (CUSR0000SAS) change in inflation rate. Four of these five are negative with the only positive slope coefficient being for CPI : SERVICES (CPI services is +). 
 
-All these track employment across the sectors. As these sectors grow, more people get employed. Lots of these are related to each other where a high IPMAT (which measures production) means more houses get started (HOUSWT). If more houses are getting started, that sector of construction and all adjacent industries see more action resulting in more employment which lowers unemployment. 
-
+USTPU and NDMANEMP track employment across the sectors. As these sectors grow, more people get employed. Lots of these are related to each other where a high IPMAT (which measures production) means more houses get started (HOUSWT). If more houses are getting started, that sector of construction and all adjacent industries see more action resulting in more employment which lowers unemployment. CPI is the only positive one. This shows that inflation has a positive association with unemployment which makes sense. Inflation hurts the consumer and raises the cost of goods. Less people buy things and firms cut jobs to compensate. UNRATE is not among the series that lasso keeps. 
 
 ```{r}
 # colnames(fm)
@@ -225,7 +226,7 @@ forecast::dm.test(e_ar, e_lasso, h = 1, power = 2)
 
 What do you conclude?
 
-**Response:** Comparing e_ar to e_lasso. We get a positive value which is in favor of e_lasso. We get a very small p-value of 0.0001697. The null hypothesis is that the models have equal forecast accuracy. This is significant at both the 5% and 1% level which means there is a statistically significant difference betwen AR(1) and lasso. 
+**Response:** Comparing e_ar to e_lasso. We get a positive value which is in favor of e_lasso. We get a very small p-value of 0.0001697. The null hypothesis is that the models have equal forecast accuracy. The p-value we have is significant at both the 5% and 1% level which means there is a statistically significant difference between AR(1) and lasso. We reject the null hypothesis in favor of lasso being significantly more accurate.
 
 ### 2.4c. 
 
@@ -246,7 +247,7 @@ ggplot(n_kept_table, aes(x = date, y = n_kept)) +
   labs(x = "Forecast origin", y = "Number of predictors kept by lasso")
 ```
 
-**Response:** Lasso does not keep the same number of parameters in every training sample. It fluctuates a lot through time. We see a lot of rises and dips in the total parameters used by lasso. 
+**Response:** Lasso does not keep the same number of parameters in every training sample. It fluctuates a lot through time so its not stable. We see a lot of rises and dips in the total parameters used by lasso. Many of the 121 FRED-MD series are highly correlated so lasso is probably dropping then picking up several series.  
 
 ## 2.5. Sparse vs. Dense: Housing Starts
  
@@ -293,10 +294,11 @@ HOUST is U.S. housing starts. Its transformation code is 4, so it enters FRED-MD
 
 How do ridge and the lasso compare for housing starts? Using the ideas of sparse and dense problems, explain why ridge does so much worse here than it did for unemployment. (Hint: think about what ridge does to the parameter on this month’s value of housing starts, and what the lasso and AR(1) can do instead.)
 
-**Response:** RMSE of lasso has an RMSE of 0.07606571	compared to ridge with an RMSe of 0.1019307. Interestingly enough, RMSE_AR also does well and is very close to lasso's score with an RMSE of 0.07652832. 
+**Response:** Lasso has an RMSE of 0.07606571	compared to ridge with an RMSE of 0.1019307. Interestingly enough, RMSE_AR also does well and is very close to lasso's score with an RMSE of 0.07652832. 
 
-I think ridge performs worse because ridge will try to keep all parameters and it will punish parameters that are much larger than zero. Ridge is used better in dense contexts where all the parameters matter a little. Ridge's penalty is on squared coefficients, so these parameters really get shrunk towards zero very aggressively. Lasso will simply zero out irrelevant parameters and those that stand out don't get punished as heavily since it uses absolute value. This allows it to keep the coefficient large and it thrives in a sparse world since its good at getting rid of irrelevant information. 
+I think ridge performs worse because ridge will try to keep all parameters and it will punish parameters that are much larger than zero. Ridge is used better in dense contexts where all the parameters matter a little. Ridge's penalty is on squared coefficients, so these parameters really get shrunk towards zero very aggressively. Lasso will simply zero out irrelevant parameters and those that stand out don't get punished as heavily since it uses absolute value. This allows it to keep the coefficient large and it thrives in a sparse world since its good at getting rid of irrelevant information. This works well since this is a sparse problem where this months value is by far the most important predictor so its coefficient should be close to 1. AR(1) just has one lag of the housing predictor which is why it performs very similarly to lasso. 
 
+=
 # Part 3 – Trees, Forests, and Boosting: Peak Electricity Demand
 
 ## 3.1. The Data
@@ -369,7 +371,7 @@ How many combinations of tuning parameters does the code given above try? Which 
 
 **Response:**
 
-So we see the depths 2, 4, and 6 tested. The tree depth yielding the lowest RMSE is the tree with a depth of 2. Shallower trees seem to perform better than deeper trees in this case. The total combinations tried are in expand grids: expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500)). So 3 x 2 x 2 = 12 so there are 12 model combinations that are tested. 
+So we see the depths 2, 4, and 6 tested. The tree depth yielding the lowest RMSE is the tree with a depth of 2. Shallower trees seem to perform better than deeper trees in this case becasue deeper trees tend to overfit. The total combinations tried are in expand grids: expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500)). So 3 x 2 x 2 = 12 so there are 12 model combinations that are tested. The chosen combination is a depth of 2, eta of 0.3, 100 rounds and an RMSE of 0.3154155. 
 
 ## 3.3. The Horse Race
 
@@ -419,7 +421,7 @@ elec_accuracy(elec_fc)
 
 Report the forecast evaluation results in a table. Rank the models. How do the results compare with what we found for total daily demand in class?
 
-**Response:** We see that boosting has the lowest RMSE of 0.3177455 and MAE of 0.2174207. Quadratic is close behind and this shows similar results to what we got in class in terms of RMSE ranking. 
+**Response:** We see that boosting has the lowest RMSE of 0.3177455 and MAE of 0.2174207. Quadratic is close behind and this shows similar results to what we got in class in terms of RMSE ranking. The models are ranked by boosting, quadratic, forest, linear and srw form the lowest RMSE/MAE at the top to the highest at the bottom. 
 
 ### 3.3b. 
 
@@ -432,7 +434,7 @@ elec_fc |> filter(Actual > max(elec$Peak[year(elec$Date) <= 2013]))
 
 For these days, compare the forecasts of the forest and boosting with the regression with temperature squared. Explain what you see using what you learned in class about how trees forecast. Why would this matter to a grid operator?
 
-**Response:** For each day we have the actual total peak GW usage. Comparing this to linear and quadratic, we see that linear under forecasts and quadratic over-forecasts the expected load on the power grid. For forest and boosting, we see under-forecasting as well with boosting being a little closer to the actual daily value. This matters because under-forecasting usage is more more detrimental than over-forecasting it. If you under-forecast, people simply don't have energy to power their homes, etc. The problem with trees is that they average at their leaves. This means trees cant predict anything higher than what they have seen in the provided data. Quadratic is a function of temperature so is it can predict higher value as the temp rises. 
+**Response:** For each day we have the actual peak demand (GW). Comparing this to linear and quadratic, we see that linear under-forecasts and quadratic over-forecasts the load on the power grid. For forest and boosting, we see under-forecasting as well, with boosting being a little closer to the actual daily value, and their forecasts barely change from day to day. The problem with trees is that they average at their leaves. This means trees can't predict anything higher than what they have seen in the training data. These were heatwave days, hotter than almost anything in the training data, so they all land in the same leaf and the trees' forecasts hit a ceiling. Quadratic is a function of temperature, so it can predict higher values as the temperature rises. This matters because under-forecasting usage is more detrimental than over-forecasting it. If you under-forecast, not enough power is scheduled, and people may not have energy to power their homes.
 
 ## 3.4. Feature Engineering: Yesterday’s Temperature
 
