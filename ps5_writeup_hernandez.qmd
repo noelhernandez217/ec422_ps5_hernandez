@@ -494,6 +494,7 @@ The function below runs an expanding-window TS-CV for a recession \(h\) months a
 - Logit with the term spread (10-year yield minus 3-month T-bill rate)
 
 - Logit with the unemployment change (the change in the unemployment rate over the last three months)
+
 - Logit with both predictors
 
 - Random forest classifier with both predictors
@@ -563,13 +564,23 @@ score(rec_fc_12)
 
 Report results for each horizon in tables. Which predictor works best at \(h = 3\) and which at \(h = 12\)? Does either one beat the benchmark’s Brier score at both horizons? Give an economic explanation for why the best predictor changes with the horizon.
 
-**Response:**
+**Response:** At h = 3 unemployment change is the best predictor (this is the logit_unemp  model). It has the lowest Briar score of 0.08190842 and the highest AUC score of 0.8836853. The term spread doesn't do very well at this horizon (logit_term model) with a highest Briar score of 0.09816313 and a low AUC of 0.5544735 which is on par with the bench model. At h = 12, the roles flip where the term spread performs better with the lowest Brier score of 0.08434702 and highest AUC of 0.8151911. Term doesn't perform well agains the benchmark at a shorter horizon but beats it at a longer horizon. Unemployment does beat the benchmark at a shorter horizon but fails at a longer horizon.
+
+The model that incorporates both unemployment and the term (logit_both) does better than the benchmark model on both horizons but doesn't beat just the term on a long horizon or just the unemployment on a short horizon. The best predictor changes with the horizon because the two variables give signals at different times. Unemployment starts rising as a recession begins, so it is a good signal of a recession in the next few months but gives little warning a year ahead. The term spread is better at a longer horizon because the yield curve has historically inverted, with short-term rates rising above long-term rates, about a year before recessions.
 
 ### 4.3b.
 
 How does the random forest compare to the logit models? Why might a flexible machine learning model have trouble here? (Hint: count the number of recessions in the sample.)
 
-**Response:** 
+**Response:** Forest does better than the term model at h = 3 but is beat for the unemployment/term model and just the unemployment. At h = 12, its on par with logit_unemp (slightly worse). There are a total of ten recessions across the data set. This is a problem for trees because they need a lot of data for the sample splits. With so few events, it will overfit. Another reason could be that the recessions are very different. Logit model assumes a much simpler relationships. 
+
+```{r}
+rec_sample <- rec_raw |>
+  filter(date >= as.Date("1954-01-01"), date <= as.Date("2024-12-01"))
+
+sum(diff(rec_sample$USREC) == 1)
+```
+
 
 
 

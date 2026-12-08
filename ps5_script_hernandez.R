@@ -352,4 +352,15 @@ saveRDS(rec_fc_12, "results/rec_fc_12.rds")
 
 # 4.3. Brier Scores and AUC
 
+score <- function(fc) {
+  fc |>
+    pivot_longer(bench:forest, names_to = "Model", values_to = "p") |>
+    group_by(Model) |>
+    summarise(Brier = mean((y - p)^2),
+              AUC = as.numeric(auc(y, p, quiet = TRUE)))
+}
+score(rec_fc_3)
+score(rec_fc_12)
+
+
 
